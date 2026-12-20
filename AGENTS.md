@@ -53,6 +53,7 @@
 
 | 会話で起きたこと（人間の言い方の例） | 自分で使うスキル | 記録先 |
 |---|---|---|
+| 起動時に「このPCの初期設定が終わっていない」と出た、新しいPC・Windows で使い始める、「セットアップして」 | ai-pdm-setup | 環境変数（AIPDM_*）, `members/<id>/machines/<PC名>.md` |
 | 新しいワークスペースで最初に起動された、「初期設定して」 | ws-init | `settings/workspace.md`, 個人領域, 最初のPJ |
 | 「〜を始めたい」「新しいPJ」 | pm-start（すでにPJがあれば新しいワークスペースを案内） | `project.md`（憲章）, `settings/projects.csv` |
 | 事業のアイデア、「事業として成り立つ？」、モデルが変わった | biz-canvas | `strategy/lean-canvas.md`, `hypotheses.md` |
@@ -98,7 +99,7 @@
 
 ## 6. 設定と個人領域
 - 適用の順番: **全体（このファイル）→ PJ（`project.md`）→ 個人（`members/<id>/personal.md`）**。個人設定で変えられるのは好みだけ。
-- 作業者は環境変数 `AIPDM_MEMBER`、PCは `AIPDM_MACHINE`（未設定なら `hostname -s`）で判断する。未設定なら、人間に id を聞き、`~/.zshrc` への追記を**自分で**提案・実行する（人間の許可を得てから）。
+- 作業者は環境変数 `AIPDM_MEMBER`、PCは `AIPDM_MACHINE`（未設定なら `hostname -s`）、ワークスペースは `AIPDM_ROOT` で判断する。起動時のフックが `scripts/setup-check.sh` で設定の済み・未済を調べ、未済なら人間の了承を得て **ai-pdm-setup** で自分で設定する（macOS は `~/.zshrc`、Windows はユーザー環境変数）。
 - **個人領域の目的**: (1) 各自のPCにだけ残る情報を限りなくゼロにする (2) 誰が何をしているかを見えるようにし、コンフリクトに早く気づく (3) PC固有の設定・絶対パスを共有部分から切り分ける。
 - これらは**エージェントが自動で維持する**（人間は書かない）:
   - 作業が始まったら `now.md` に行を足し、区切り・終わりで `log/<今日>.md` に追記し、`now.md` を整える（pm-now）。

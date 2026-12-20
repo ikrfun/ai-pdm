@@ -39,6 +39,11 @@
 3. エージェントが起動して、PJ名・種類・目的・メンバー・KPI などを質問してくるので答える。
    環境変数の設定、GitHub やメンバー管理シートの準備は、エージェントが確認をとってから代わりにやります。人に頼まれるのは、ログインと許可のボタンだけです。
 
+**このPCで初めて使うとき**
+- macOS: 上の手順のままで使えます。エージェントが起動したときに、このPCの初期設定（環境変数など）が済んでいなければ、了承をとってから代わりにやります。
+- Windows: [Windows で使う](docs/setup-windows.md) の手順で、Git Bash などを入れてから始めてください。初期設定はエージェントがやります。
+- 環境変数は `AIPDM_MEMBER`（自分の id）・`AIPDM_MACHINE`（このPCの名前）・`AIPDM_ROOT`（ワークスペースのフォルダ）です。以前の `PM_` で始まる名前でも動きます。
+
 **ふだん**
 - 思ったことを、そのまま話す。「今日やることは？」「クライアントに見せたら〜と言われた」「これ終わった」「〇〇さんに振って」「この機能を作りたい」「質問攻めにして」「定例のメモ渡すね」「やっぱり〜はやめる」など。
 - エージェントが聞いてきたら、選ぶ・決める・答える。
@@ -57,6 +62,8 @@ AGENTS.md                    全エージェント共通のルール（最初に
 CLAUDE.md / .kiro/steering/  Claude Code / Kiro 用。AGENTS.md を読み込む
 .agents/skills/              スキルの正本（.claude/skills/ へは scripts/sync-skills.sh でコピー）
 scripts/startup.sh           新しいワークスペースを立ち上げる
+scripts/setup.sh             このPCで使う準備（Claude Code のフックとスキル）
+scripts/setup-check.sh       このPCの初期設定の済み・未済（起動時フックが呼び、未済なら ai-pdm-setup）
 scripts/update.sh            型だけを最新にする
 scripts/todo.sh              全体の todo を表示（todo.md＋各メンバーの todo＋受付リスト）
 scripts/hooks/               pm-context.sh（起動時に現在地・todo・FEAT・受付を表示）

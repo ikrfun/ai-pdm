@@ -23,12 +23,16 @@ else
 fi
 
 # --- 誰が作業しているか（個人設定の読み込み） ---
-if [ -n "${PM_MEMBER:-}${PM_MACHINE:-}${PM_ROOT:-}" ]; then
-  echo "（エージェントへ）環境変数の名前が変わった（PM_MEMBER → AIPDM_MEMBER、PM_MACHINE → AIPDM_MACHINE、PM_ROOT → AIPDM_ROOT）。いまは古い名前でも動く。人間に1行で知らせ、許可を得てシェルの設定（macOS: ~/.zshrc、Windows: 環境変数）の名前を自分で書き換えること"
+# --- このPCの初期設定（済んでいなければ ai-pdm-setup へ） ---
+setup_miss="$(bash "$ROOT/scripts/setup-check.sh" 2>/dev/null)"
+if [ -n "$setup_miss" ]; then
+  echo "## このPCの初期設定が終わっていない"
+  echo "$setup_miss"
+  echo "（エージェントへ）ほかの作業の前に、人間に「このPCの初期設定（数分）をしてよいか」を1行で聞き、了承されたら ai-pdm-setup スキルの手順で自分で設定すること。断られたら今日は聞かない。"
+  echo
 fi
 if [ -z "$AIPDM_MEMBER" ]; then
-  echo "## メンバー未設定"
-  echo "（エージェントへ）AIPDM_MEMBER が未設定。人間に settings/members.csv のどの id か聞き、~/.zshrc への export AIPDM_MEMBER=<id> の追記を提案すること。"
+  echo "## 作業者: 未設定"
 elif [ -f "members/$AIPDM_MEMBER/personal.md" ]; then
   echo "## 作業者: $AIPDM_MEMBER（以下の個人設定を、全体ルールとPJルールの範囲内で反映すること）"
   cat "members/$AIPDM_MEMBER/personal.md"
@@ -39,7 +43,7 @@ fi
 echo
 
 # --- このPCの設定（絶対パスなどPC固有の情報） ---
-machine="${AIPDM_MACHINE:-$(hostname -s 2>/dev/null)}"
+machine="${AIPDM_MACHINE:-$(hostname -s 2>/dev/null || hostname)}"
 if [ -n "$AIPDM_MEMBER" ]; then
   mfile="members/$AIPDM_MEMBER/machines/$machine.md"
   if [ -f "$mfile" ]; then
