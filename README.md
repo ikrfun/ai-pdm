@@ -2,6 +2,7 @@
 
 **ルールに従うのはAIエージェント。人間は決めることと、発想することだけ。**
 **クライアントのレビューをできるだけ多く入れ、事業価値の検証を高速に回す。**
+研究・技術検証のPJ（技術や手法が本当に効くかを確かめる）にも、別の型で対応しています（docs/research.md）。
 人間がいつもの言葉で話すと、エージェントがPMBOKの型に沿って整理し、正しいフォーマット・正しい場所に記録していきます。
 Claude Code / Codex / Kiro で共通に使えます。
 
@@ -43,6 +44,7 @@ scripts/startup.sh        新しいワークスペースを立ち上げる（型
 scripts/update.sh         型だけを最新にする（PJの記録は触らない）
 scripts/hooks/pm-context.sh  全PJの局面・最終レビュー日・高リスク数を表示
 docs/new-business.md      新規事業の方針・フレームワーク・事業ステージと出口条件
+docs/research.md          研究・技術検証PJの進め方・研究ステージと出口条件
 docs/pmbok8-quickref.md   6原則・7領域・5局面の要約とチェック項目
 docs/info-architecture.md 情報の置き場所（Drive / GitHub）
 templates/                憲章・計画・週次・リスク・課題・決定・関係者・振り返り
@@ -50,6 +52,7 @@ projects/<slug>/          PJごとのフォルダ（_example を参照）
 projects/<slug>/strategy/  リーンキャンバス・市場・競合・ポジショニング・SWOT・moat・グロース
 projects/<slug>/hypotheses.md  仮説台帳
 projects/<slug>/customers/ 顧客の声（インタビュー・クライアントレビューの索引）
+projects/<slug>/research/  （研究PJ）研究課題と仮説・評価指標とベースライン・実験（EXP_xxx）・文献
 projects/<slug>/features/FEAT_xxx-<名前>/  機能ごとのフォルダ（企画・moc・レビュー記録・リリース後の意見）
 feedback/lessons.md        型への学び。ここから型が育つ
 harness/CHANGELOG.md      型の変更履歴

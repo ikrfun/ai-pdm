@@ -101,8 +101,9 @@ for dir in projects/*/; do
   high=$(grep -E '^\| *R-' "$dir/registers/risks.md" 2>/dev/null | grep '| *高 *|' | grep -vE 'クローズ|顕在化' | wc -l | tr -d ' ')
   open_issues=$(grep -E '^\| *I-' "$dir/registers/issues.md" 2>/dev/null | grep -vE '完了|クローズ' | wc -l | tr -d ' ')
   stage="$(grep -m1 '事業ステージ:' "$dir/project.md" 2>/dev/null | sed 's/.*事業ステージ:[[:space:]]*//; s/[[:space:]]*<!--.*//')"
+  [ -z "$stage" ] && stage="$(grep -m1 '研究ステージ:' "$dir/project.md" 2>/dev/null | sed 's/.*研究ステージ:[[:space:]]*//; s/[[:space:]]*<!--.*//')" && [ -n "$stage" ] && stage="研究/${stage}"
   echo "- ${slug}: ステージ=${stage:-未設定} / 局面=${phase:-不明} / ${status_txt} / 高リスク ${high:-0}件 / 未解決課題 ${open_issues:-0}件"
-  if [ -f "$dir/hypotheses.md" ]; then
+  if [ -f "$dir/hypotheses.md" ] && ! grep -q '^- 種類: 研究' "$dir/project.md" 2>/dev/null; then
     hrows="$(grep -E '^\| *H-' "$dir/hypotheses.md")"
     h_all=$(printf '%s\n' "$hrows" | grep -c 'H-')
     h_open=$(printf '%s\n' "$hrows" | grep -E '未検証|検証中' | grep -c 'H-')
@@ -112,6 +113,19 @@ for dir in projects/*/; do
     [ -f "$dir/customers/interviews.md" ] && reviews=$(grep -E '^\| *[0-9]{4}-[0-9]{2}-[0-9]{2}' "$dir/customers/interviews.md" | awk -F'|' -v d="$week_ago" '{gsub(/ /,"",$2); if ($2>=d) n++} END{print n+0}')
     warn=""; [ "$reviews" -eq 0 ] && warn=" ⚠ 直近7日のクライアントレビュー0件（エージェントへ: 今週見せられるものと相手を提案すること）"
     echo "    仮説 ${h_all}件（未確定 ${h_open} / うち致命的 ${h_fatal}）/ 直近7日のクライアントレビュー・インタビュー ${reviews}件${warn}"
+  fi
+  # 研究PJ: 仮説・実験・最良値
+  if [ -f "$dir/research/questions.md" ]; then
+    rrows="$(grep -E '^\| *RH-' "$dir/research/questions.md")"
+    rh_all=$(printf '%s\n' "$rrows" | grep -c 'RH-')
+    rh_open=$(printf '%s\n' "$rrows" | grep -E '未検証|検証中' | grep -c 'RH-')
+    rh_tmp=$(printf '%s\n' "$rrows" | grep -c '（仮）')
+    erows="$(grep -E '^\| *EXP_' "$dir/research/experiments.md" 2>/dev/null)"
+    e_run=$(printf '%s\n' "$erows" | grep -E '設計中|実行中' | grep -c 'EXP_')
+    e_done=$(printf '%s\n' "$erows" | grep '完了' | grep -c 'EXP_')
+    best="$(grep -E '^\| *M-01 ' "$dir/research/baselines.md" 2>/dev/null | tail -1 | awk -F'|' '{gsub(/^ +| +$/,"",$3); gsub(/^ +| +$/,"",$6); print $3 (length($6)?" (比 "$6")":"")}')"
+    rwarn=""; [ "$rh_tmp" -gt 0 ] && rwarn=" ⚠ 判定基準が（仮）の仮説 ${rh_tmp}件（エージェントへ: 次の実験の前に人間と決めること）"
+    echo "    研究仮説 ${rh_all}件（未確定 ${rh_open}）/ 実験 進行中 ${e_run}・完了 ${e_done} / 主指標の最良値: ${best:-未記録}${rwarn}"
   fi
   # 進行中の FEAT
   for ff in "$dir"features/FEAT_*/feature.md; do

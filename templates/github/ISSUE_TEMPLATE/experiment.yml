@@ -1,25 +1,29 @@
 name: 検証（experiment）
-description: 仮説を確かめるための実験・インタビュー・クライアントレビュー
-title: "[H-xx] "
+description: 仮説を確かめるための実験・インタビュー・クライアントレビュー（研究PJでは EXP_xxx の実験）
+title: "[H-xx / EXP_xxx] "
 labels: ["type:experiment"]
 body:
   - type: input
     id: hypothesis
     attributes:
-      label: 仮説（hypotheses.md の ID と1文）
+      label: 仮説（新規事業は hypotheses.md の H-xx、研究は research/questions.md の RH-xx と1文）
     validations:
       required: true
   - type: dropdown
     id: method
     attributes:
       label: 方法
-      options: ["インタビュー", "クライアントレビュー", "LP・広告テスト", "手動で代行", "プロトタイプ", "事前予約・試用契約", "その他"]
+      options: ["インタビュー", "クライアントレビュー", "LP・広告テスト", "手動で代行", "プロトタイプ", "事前予約・試用契約", "実験・バックテスト（研究）", "その他"]
   - type: textarea
     id: criteria
     attributes:
       label: 判定基準（実施前に数字で決める）
     validations:
       required: true
+  - type: input
+    id: exp
+    attributes:
+      label: （研究PJ）実験フォルダ research/experiments/EXP_xxx-<名前>/ と commit
   - type: input
     id: timebox
     attributes:

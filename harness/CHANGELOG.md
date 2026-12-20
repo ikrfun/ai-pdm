@@ -10,3 +10,4 @@
 - 2026-12-20 v8: 機能（FEAT_xxx）単位の進め方を追加。FEATフォルダ（企画ペライチ・moc・レビュー記録・リリース後の意見）、feat-plan / feat-moc / feat-review / feat-release、評価軸＝リリースまでのレビュー回数と質。GitHub は親Issue＋ブランチ feat/FEAT_xxx-*＋Draft PR。起動時表示に進行中FEATを追加
 - 2026-12-20 v9: テンプレート化。ikrfun/ai-pdm（公開）を型の正本にし、PJごとの Drive ワークスペースへ scripts/startup.sh で展開（agent が起動して ws-init で聞き取り）、scripts/update.sh で型だけ更新。型の改善はテンプレートへの PR
 - 2026-12-20 v10: 新規事業に特化。事業ステージ（アイデア→課題の検証→解決策の検証→市場適合→拡大）、仮説台帳、事業戦略（リーンキャンバス・市場選定・競合分析・ポジショニングマップ・クロスSWOT・moat・グロース戦略）、顧客の声の索引。biz-canvas / biz-market / biz-strategy / biz-validate / biz-gate。FEATを仮説にひもづけ、クライアントレビューを最大化。type:experiment
+- 2026-12-20 v11: PJの種類（新規事業／研究・技術検証）を追加。研究PJは研究憲章、research/（研究課題RQと仮説RH・評価指標とベースライン・実験 EXP_xxx の設計と結果・文献）、研究ステージ（探索→仮説検証→有効性確認→統合・実用化→まとめ・終了）。res-question / res-experiment / res-next。起動時表示に研究仮説・実験・主指標の最良値
