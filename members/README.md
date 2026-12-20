@@ -17,9 +17,14 @@ members/<id>/
 
 ## 各PCの設定（~/.zshrc）
 ```
-export PM_MEMBER=<自分のid>
-export PM_MACHINE=<このPCの名前>   # 例: my-mbp。未設定なら hostname -s
-export PM_ROOT="<ワークスペースの絶対パス>"
+export AIPDM_MEMBER=<自分のid>
+export AIPDM_MACHINE=<このPCの名前>   # 例: my-mbp。未設定なら hostname -s
+export AIPDM_ROOT="<ワークスペースの絶対パス>"
+```
+
+以前の名前（`PM_MEMBER` `PM_MACHINE` `PM_ROOT`）を設定している人は、`~/.zshrc` の `PM_` を `AIPDM_` に書き換えて、ターミナルを開き直す（古い名前のままでもしばらくは動き、エージェントが書き換えを提案する）。
+```
+sed -i '' -E 's/export PM_(MEMBER|MACHINE|ROOT)=/export AIPDM_\1=/' ~/.zshrc
 ```
 
 ## ルール

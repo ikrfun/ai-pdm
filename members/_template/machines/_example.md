@@ -6,7 +6,7 @@
 ## パス
 | 名前 | 絶対パス | 用途 |
 |---|---|---|
-| PM_ROOT | /Users/<you>/Library/CloudStorage/GoogleDrive-<account>/マイドライブ/my-app-ai-pdm | この型 |
+| AIPDM_ROOT | /Users/<you>/Library/CloudStorage/GoogleDrive-<account>/マイドライブ/my-app-ai-pdm | この型 |
 | repo:my-app | /Users/<you>/dev/my-app | クローン先 |
 
 ## ツール・ランタイム

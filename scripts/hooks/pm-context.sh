@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # セッション開始時に、このワークスペースのPJ（1ワークスペース＝1PJ）の現在地を短く表示する（macOS標準bash 3.2でも動く書き方）。
 # Claude Code: SessionStart フック。Codex/Kiro: 会話の最初に実行する（AGENTS.md 参照）。
+# 旧名（PM_MEMBER など）からの移行: 新しい名前が無ければ古い名前を使う
+AIPDM_MEMBER="${AIPDM_MEMBER:-${PM_MEMBER:-}}"; AIPDM_MACHINE="${AIPDM_MACHINE:-${PM_MACHINE:-}}"; AIPDM_ROOT="${AIPDM_ROOT:-${PM_ROOT:-}}"
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 cd "$ROOT" || exit 0
 
@@ -21,22 +23,25 @@ else
 fi
 
 # --- 誰が作業しているか（個人設定の読み込み） ---
-if [ -z "$PM_MEMBER" ]; then
+if [ -n "${PM_MEMBER:-}${PM_MACHINE:-}${PM_ROOT:-}" ]; then
+  echo "（エージェントへ）環境変数の名前が変わった（PM_MEMBER → AIPDM_MEMBER、PM_MACHINE → AIPDM_MACHINE、PM_ROOT → AIPDM_ROOT）。いまは古い名前でも動く。人間に1行で知らせ、許可を得てシェルの設定（macOS: ~/.zshrc、Windows: 環境変数）の名前を自分で書き換えること"
+fi
+if [ -z "$AIPDM_MEMBER" ]; then
   echo "## メンバー未設定"
-  echo "（エージェントへ）PM_MEMBER が未設定。人間に settings/members.csv のどの id か聞き、~/.zshrc への export PM_MEMBER=<id> の追記を提案すること。"
-elif [ -f "members/$PM_MEMBER/personal.md" ]; then
-  echo "## 作業者: $PM_MEMBER（以下の個人設定を、全体ルールとPJルールの範囲内で反映すること）"
-  cat "members/$PM_MEMBER/personal.md"
+  echo "（エージェントへ）AIPDM_MEMBER が未設定。人間に settings/members.csv のどの id か聞き、~/.zshrc への export AIPDM_MEMBER=<id> の追記を提案すること。"
+elif [ -f "members/$AIPDM_MEMBER/personal.md" ]; then
+  echo "## 作業者: $AIPDM_MEMBER（以下の個人設定を、全体ルールとPJルールの範囲内で反映すること）"
+  cat "members/$AIPDM_MEMBER/personal.md"
 else
-  echo "## 作業者: $PM_MEMBER"
-  echo "（エージェントへ）members/$PM_MEMBER/personal.md がない。人間に「メンバー管理シートに自分の行を足す」ことだけ頼むこと（Driveの同期待ちの可能性もある）。"
+  echo "## 作業者: $AIPDM_MEMBER"
+  echo "（エージェントへ）members/$AIPDM_MEMBER/personal.md がない。人間に「メンバー管理シートに自分の行を足す」ことだけ頼むこと（Driveの同期待ちの可能性もある）。"
 fi
 echo
 
 # --- このPCの設定（絶対パスなどPC固有の情報） ---
-machine="${PM_MACHINE:-$(hostname -s 2>/dev/null)}"
-if [ -n "$PM_MEMBER" ]; then
-  mfile="members/$PM_MEMBER/machines/$machine.md"
+machine="${AIPDM_MACHINE:-$(hostname -s 2>/dev/null)}"
+if [ -n "$AIPDM_MEMBER" ]; then
+  mfile="members/$AIPDM_MEMBER/machines/$machine.md"
   if [ -f "$mfile" ]; then
     echo "## このPC: $machine（絶対パスやPC固有の設定は $mfile を参照すること）"
     sed -n '/^## パス/,/^## ツール/p' "$mfile" | grep '^|' 
@@ -53,14 +58,14 @@ rows() {  # now.md の作業行を「PJ<TAB>作業<TAB>Issue<TAB>触る場所」
   awk -F'|' '/^\|/ && $2 !~ /^ *PJ *$/ && $2 !~ /^ *-+ *$/ && $2 !~ /^ *$/ {
     for(i=2;i<=6;i++){gsub(/^ +| +$/,"",$i)}; print $2"\t"$3"\t"$4"\t"$5 }' "$1"
 }
-mine="$( [ -n "$PM_MEMBER" ] && rows "members/$PM_MEMBER/now.md" )"
+mine="$( [ -n "$AIPDM_MEMBER" ] && rows "members/$AIPDM_MEMBER/now.md" )"
 echo "## チームのいま（members/*/now.md）"
 any=0
 for f in members/*/now.md; do
   [ -f "$f" ] || continue
   who="$(basename "$(dirname "$f")")"
   case "$who" in _*) continue ;; esac
-  [ "$who" = "$PM_MEMBER" ] && continue
+  [ "$who" = "$AIPDM_MEMBER" ] && continue
   updated="$(grep -m1 '更新:' "$f" | sed 's/.*更新:[[:space:]]*//')"
   rows "$f" | while IFS="$(printf '\t')" read -r pj work issue place; do
     any=1
@@ -127,9 +132,9 @@ for dir in projects/*/; do
     rwarn=""; [ "$rh_tmp" -gt 0 ] && rwarn=" ⚠ 判定基準が（仮）の仮説 ${rh_tmp}件（エージェントへ: 次の実験の前に人間と決めること）"
     echo "    研究仮説 ${rh_all}件（未確定 ${rh_open}）/ 実験 進行中 ${e_run}・完了 ${e_done} / 主指標の最良値: ${best:-未記録}${rwarn}"
   fi
-  # 人のtodo（todo.md＋members/<id>/todo.md を集めたもの）期限が近い3件。PM_MEMBER があれば自分の分
+  # 人のtodo（todo.md＋members/<id>/todo.md を集めたもの）期限が近い3件。AIPDM_MEMBER があれば自分の分
   pjslug="$(basename "$dir")"
-  PM_ROOT="$ROOT" bash "$ROOT/scripts/todo.sh" "$pjslug" "${PM_MEMBER:-}" 2>/dev/null | head -3 \
+  AIPDM_ROOT="$ROOT" bash "$ROOT/scripts/todo.sh" "$pjslug" "${AIPDM_MEMBER:-}" 2>/dev/null | head -3 \
     | while IFS="$(printf '\t')" read -r due owner tid task st; do
         echo "    todo: ${task}（${due}・${owner}${st:+・$st}）"
       done

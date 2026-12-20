@@ -13,7 +13,7 @@ description: 新しいワークスペース（ai-pdm テンプレートから作
 
 ## 2. 作業者とこのPCを決める（pm-now の手順）
 - 人間の id を聞く（他のワークスペースと同じ id を使う）。`members/<id>/` がなければ `members/_template/` から作る。
-- `~/.zshrc` に `PM_MEMBER` `PM_MACHINE` `PM_ROOT` が無ければ、追記してよいか聞いて追記する。
+- `~/.zshrc` に `AIPDM_MEMBER` `AIPDM_MACHINE` `AIPDM_ROOT` が無ければ、追記してよいか聞いて追記する。
 - `members/<id>/machines/<PC名>.md` を、環境を調べて作る。
 
 ## 3. このワークスペースのPJを立ち上げる

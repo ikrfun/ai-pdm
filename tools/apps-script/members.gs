@@ -5,7 +5,7 @@
  *  - members.csv を settings/ に書き出す（PC上のエージェントが読むため）
  *  - dashboard（Web ページ）と todo シートは dashboard.gs
  * ワークスペースのフォルダ: このシートが置かれているフォルダを自動で使う
- *   （別の場所に置く場合だけ、スクリプトプロパティ PM_HARNESS_FOLDER_ID で上書き）。
+ *   （別の場所に置く場合だけ、スクリプトプロパティ AIPDM_HARNESS_FOLDER_ID で上書き）。
  * 初期設定: シートのメニュー「メンバー管理 → 初期設定（最初に1回）」で権限を許可し、トリガーを作る。
  * デプロイ: エージェントが clasp で行う（.agents/skills/gas-deploy）。
  */
@@ -86,7 +86,7 @@ function syncMembers() {
 }
 
 function getRootId_() {
-  const id = PropertiesService.getScriptProperties().getProperty('PM_HARNESS_FOLDER_ID');
+  const id = PropertiesService.getScriptProperties().getProperty('AIPDM_HARNESS_FOLDER_ID') || PropertiesService.getScriptProperties().getProperty('PM_HARNESS_FOLDER_ID');
   if (id) return id;
   const parents = DriveApp.getFileById(SpreadsheetApp.getActive().getId()).getParents();
   if (!parents.hasNext()) throw new Error('シートをワークスペースのフォルダに移動してください');

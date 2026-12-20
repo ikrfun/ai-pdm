@@ -20,13 +20,13 @@ description: メンバー管理シート（Google スプレッドシート＋App
 - 認証情報は `~/.clasprc.json`（各PCのホーム）に保存される。Drive や projects/ にコピーしない。
 
 ## 2. 新規作成（`tools/apps-script/.clasp.json` がないとき）
-1. 作業ディレクトリは `$PM_ROOT/tools/apps-script`。
+1. 作業ディレクトリは `$AIPDM_ROOT/tools/apps-script`。
 2. シートと紐づいたスクリプトを作る:
    `clasp create-script --type sheets --title "<slug> メンバー" --rootDir .`
    - `create-script` は `appsscript.json` を既定の内容（webapp の設定なし・別のタイムゾーン）で**上書きする**。保護フォルダなので、作成の前に `cp appsscript.json /tmp/appsscript.json.keep` で控え、作成後に `cat /tmp/appsscript.json.keep > appsscript.json` で戻してから push する（フックで止まる場合は `.harness-unlock` を頼むか、`scripts/update.sh` で戻す）。
    - 生成された `.clasp.json` の `parentId`（シートID）を読む。なければ出力のURLから取る。
 3. シートはマイドライブ直下に作られるので、ワークスペースのフォルダへ移す:
-   - マウントされた Drive で `"<マイドライブ>/<slug> メンバー.gsheet"` を `$PM_ROOT/` へ `mv`（マイドライブのパスは `members/<id>/machines/<PC名>.md` を参照）。
+   - マウントされた Drive で `"<マイドライブ>/<slug> メンバー.gsheet"` を `$AIPDM_ROOT/` へ `mv`（マイドライブのパスは `members/<id>/machines/<PC名>.md` を参照）。
    - 見つからない・動かせないときは、人間に「マイドライブ直下の『<slug> メンバー』をワークスペースのフォルダにドラッグしてください」と頼む。
    - スクリプトはシートが置かれたフォルダを ワークスペースのフォルダとして使うので、**移動してから**初期設定してもらう。
 4. `clasp push --force`（.gs・.html・appsscript.json が送られる）。
@@ -40,7 +40,7 @@ description: メンバー管理シート（Google スプレッドシート＋App
 
 ## 3. 更新（コードを直したとき）
 1. `.harness-unlock` があることを確認（なければ修正案を示して人間の承認を待つ）。
-2. `cd $PM_ROOT/tools/apps-script && clasp push`。
+2. `cd $AIPDM_ROOT/tools/apps-script && clasp push`。
 2.5 dashboard（Web アプリ）にも反映するときは、同じデプロイを更新する: `clasp update-deployment <デプロイID>`（URL が変わらない）。新しく `create-deployment` すると URL が変わるので使わない。
 3. 権限（スコープ）が増える変更なら、人間に「シートを開いて、メニューを一度実行し、権限を許可してください」と頼む。
 4. `harness/CHANGELOG.md` に1行残す。

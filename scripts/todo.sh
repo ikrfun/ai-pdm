@@ -5,7 +5,9 @@
 #   完了・見送りは出さない。期限 → 担当 → ID の順。
 # 使い方: scripts/todo.sh [slug] [担当のid]（slug を省くとワークスペースのPJ）
 #   出力: 期限<TAB>担当<TAB>ID<TAB>タイトル<TAB>状態
-ROOT="${PM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+# 旧名（PM_MEMBER など）からの移行: 新しい名前が無ければ古い名前を使う
+AIPDM_MEMBER="${AIPDM_MEMBER:-${PM_MEMBER:-}}"; AIPDM_MACHINE="${AIPDM_MACHINE:-${PM_MACHINE:-}}"; AIPDM_ROOT="${AIPDM_ROOT:-${PM_ROOT:-}}"
+ROOT="${AIPDM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 slug="${1:-}"; who="${2:-}"
 if [ -z "$slug" ]; then
   for d in "$ROOT"/projects/*/; do n="$(basename "$d")"; case "$n" in _*|.*) continue;; esac; [ -f "$d/project.md" ] && { slug="$n"; break; }; done

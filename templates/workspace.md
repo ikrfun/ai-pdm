@@ -8,7 +8,7 @@
 ## つながり
 | 種類 | 場所 |
 |---|---|
-| Google Drive フォルダ | このフォルダ（$PM_ROOT） |
+| Google Drive フォルダ | このフォルダ（$AIPDM_ROOT） |
 | タスク（GitHub Project） |  |
 | コードのリポジトリ |  |
 | メンバー管理シート |  |

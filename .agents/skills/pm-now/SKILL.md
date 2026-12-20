@@ -7,9 +7,9 @@ description: 人間に頼まれなくても、作業が始まったとき・区�
 目的: 各自のPCにだけ残る情報をなくし、誰が何をしているかを見えるようにして、ぶつかる前に気づく。
 
 ## 作業を始めるとき
-1. `PM_MEMBER` を確認する。未設定なら人間に id を聞き、`~/.zshrc` に `export PM_MEMBER=<id>` を追記してよいか確認して自分で追記する。
+1. `AIPDM_MEMBER` を確認する。未設定なら人間に id を聞き、`~/.zshrc` に `export AIPDM_MEMBER=<id>` を追記してよいか確認して自分で追記する。
 2. 他メンバーの `members/*/now.md` を読み、これからやる作業と **同じIssue・同じPJの同じ「触る場所」** がないか確かめる。あれば作業前に人間に伝え、相手との調整を勧める。
-3. 自分の `now.md` に1行足す: PJ / 作業 / Issue / 触る場所（ファイル・フォルダ・機能・外部サービス）/ 使っているPC（`$PM_MACHINE`）/ 見込み終了。「更新:」の日時も直す。
+3. 自分の `now.md` に1行足す: PJ / 作業 / Issue / 触る場所（ファイル・フォルダ・機能・外部サービス）/ 使っているPC（`$AIPDM_MACHINE`）/ 見込み終了。「更新:」の日時も直す。
 
 ## 区切り・終わるとき
 1. `log/<今日>.md` に追記する（時刻、やったこと、決めたこと・迷ったこと、次にやること、関連Issue/PR）。
@@ -19,6 +19,6 @@ description: 人間に頼まれなくても、作業が始まったとき・区�
 
 ## PC固有の設定を記録するとき（machines/ がなければ自分で作る）
 - `uname -a`、`sw_vers`、各ツールの `--version`、ワークスペースと関連リポジトリのパスを調べて埋める。人間には結果を1行で伝えるだけ。
-- `machines/<マシン名>.md`（`$PM_MACHINE`、未設定なら `hostname -s`）に、絶対パス・ツールのバージョン・このPCだけの手順を書く。ひな形は `members/_template/machines/_example.md`。
-- 共有ファイルには絶対パスを書かず、`$PM_ROOT` や machines/ の「名前」（例: `repo:my-app`）で参照する。
+- `machines/<マシン名>.md`（`$AIPDM_MACHINE`、未設定なら `hostname -s`）に、絶対パス・ツールのバージョン・このPCだけの手順を書く。ひな形は `members/_template/machines/_example.md`。
+- 共有ファイルには絶対パスを書かず、`$AIPDM_ROOT` や machines/ の「名前」（例: `repo:my-app`）で参照する。
 - APIキー・パスワードは書かない。

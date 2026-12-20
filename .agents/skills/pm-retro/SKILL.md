@@ -19,4 +19,4 @@ description: マイルストーン到達、プロジェクト終了、大きな�
 - 承認された型の修正は、ワークスペースを直接直すのではなく、テンプレートへの PR にする:
   1. `gh repo clone ikrfun/ai-pdm "$HOME/.cache/ai-pdm-template" -- --depth 1`（既にあれば `git -C ... pull --ff-only`）
   2. ブランチ `harness/<短い名前>` を切り、修正し、`harness/CHANGELOG.md` に1行足して PR を作る（本文に元の lessons とワークスペース名）
-  3. マージ後、`bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "$PM_ROOT"` で各ワークスペースへ反映する
+  3. マージ後、`bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "$AIPDM_ROOT"` で各ワークスペースへ反映する
