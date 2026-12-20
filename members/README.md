@@ -10,6 +10,7 @@
 members/<id>/
 ├── personal.md            好み（話し方・報告の細かさなど）
 ├── now.md                 いまやっていること（PJ・作業・Issue・触る場所・PC・見込み）
+├── todo.md                自分の todo（割り振られたタスクの状態・自分で足したタスク）
 ├── log/YYYY-MM-DD.md      作業ログ（エージェントが作業の区切りで追記）
 └── machines/<マシン名>.md  PC固有の設定・絶対パス・ツールのバージョン
 ```
@@ -25,3 +26,4 @@ export PM_ROOT="<pm-harness の絶対パス>"
 - 個人領域はメンバー管理シートに行を足すと自動で作られる。`_template/` はそのひな形（ハーネスの一部）。
 - エージェントが書いてよいのは作業している本人のフォルダだけ。他人のフォルダは読むだけ。
 - 共有部分（projects/ settings/ feedback/）には絶対パスを書かない。フックが止める。必要なら machines/ に書き、共有部分では名前で参照する。
+- todo: 管理者が `projects/<slug>/todo.md` でタスクを作って割り振り、担当者は自分の `todo.md` だけを更新する。全体の todo は両方から自動で作られる（`scripts/todo.sh`、dashboard、スプレッドシート）。

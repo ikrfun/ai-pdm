@@ -127,15 +127,12 @@ for dir in projects/*/; do
     rwarn=""; [ "$rh_tmp" -gt 0 ] && rwarn=" ⚠ 判定基準が（仮）の仮説 ${rh_tmp}件（エージェントへ: 次の実験の前に人間と決めること）"
     echo "    研究仮説 ${rh_all}件（未確定 ${rh_open}）/ 実験 進行中 ${e_run}・完了 ${e_done} / 主指標の最良値: ${best:-未記録}${rwarn}"
   fi
-  # 人のtodo（dashboard.md）期限が近い3件
-  if [ -f "$dir/dashboard.md" ]; then
-    sed -n '/^## todo/,/^## /p' "$dir/dashboard.md" | grep -E '^\| ' | tail -n +2 | grep -v '| *完了 *|$' \
-      | awk -F'|' '{gsub(/^ +| +$/,"",$2); gsub(/^ +| +$/,"",$4); if ($2!="") print ($4==""?"9999-99-99":$4) "\t" $2}' \
-      | sort | head -3 | while IFS="$(printf '\t')" read -r due task; do
-        [ "$due" = "9999-99-99" ] && due="期限なし"
-        echo "    todo: ${task}（${due}）"
+  # 人のtodo（todo.md＋members/<id>/todo.md を集めたもの）期限が近い3件。PM_MEMBER があれば自分の分
+  pjslug="$(basename "$dir")"
+  PM_ROOT="$ROOT" bash "$ROOT/scripts/todo.sh" "$pjslug" "${PM_MEMBER:-}" 2>/dev/null | head -3 \
+    | while IFS="$(printf '\t')" read -r due owner tid task st; do
+        echo "    todo: ${task}（${due}・${owner}${st:+・$st}）"
       done
-  fi
   # 進行中の FEAT
   for ff in "$dir"features/FEAT_*/feature.md; do
     [ -f "$ff" ] || continue

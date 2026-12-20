@@ -1,6 +1,6 @@
 /**
  * pm-harness メンバー管理シート用 Apps Script
- *  - シートに行を足すと members/<id>/（personal.md, now.md, log/, machines/）を作る
+ *  - シートに行を足すと members/<id>/（personal.md, now.md, todo.md, log/, machines/）を作る
  *  - members.csv を settings/ に書き出す（PC上のエージェントが読むため）
  *  - dashboard（Web ページ）と todo シートは dashboard.gs
  * pm-harness フォルダ: このシートが置かれているフォルダを自動で使う
@@ -53,7 +53,7 @@ function syncMembers() {
       const dir = child_(membersDir, row.id, true);
       child_(dir, 'log', true);
       child_(dir, 'machines', true);
-      ['personal.md', 'now.md'].forEach(name => {
+      ['personal.md', 'now.md', 'todo.md'].forEach(name => {
         if (dir.getFilesByName(name).hasNext()) return;
         const body = readTemplate_(membersDir, name)
           .replace(/{{ID}}/g, row.id).replace(/{{NAME}}/g, row.name || row.id)

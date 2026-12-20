@@ -1,11 +1,12 @@
 /**
  * dashboard（Web ページ）と todo（シート）
  *  - 元データ: projects/<slug>/dashboard.md と project.md（エージェントが pm-dashboard スキルで更新）
- *  - Web ページ: デプロイした URL に ?pj=<slug> を付けて開く（付けなければ最初のPJ）
- *  - todo シート: syncTodo() が全PJの「todo（人のタスクだけ）」を期限順に並べ、settings/todo.csv も書き出す
+ *  - todo: projects/<slug>/todo.md（管理者が割り振り）＋ members/<id>/todo.md（本人が状態を更新）を ID でつなぐ（parse.gs の mergeTodo_）
+ *  - Web ページ: 1PJ1画面。ワークスペースにPJが1つならそれを出す（?pj=<slug> は予備）
+ *  - todo シート: syncTodo() が全体の todo を期限順に並べ、settings/todo.csv も書き出す
  */
 const TODO_SHEET = 'todo';
-const TODO_HEADERS = ['PJ', 'やること', 'なぜ', '期限', '残り日数', '詳細', '状態'];
+const TODO_HEADERS = ['PJ', 'やること', '担当', 'なぜ', '期限', '残り日数', '詳細', '状態', 'メモ'];
 
 function doGet(e) {
   const root = DriveApp.getFolderById(getRootId_());
@@ -36,8 +37,7 @@ function doGet(e) {
     data.dash.links.unshift({ name: 'Drive のPJフォルダ', url: pjDir.getUrl() });
     data.dash.hyps.forEach(h => { h.url = resolve(h.link); });
     data.dash.risks.forEach(r => { r.url = resolve(r.link); });
-    data.dash.todo.forEach(t => { t.url = resolve(t.link); t.left = daysLeft_(t.due, today); });
-    data.dash.todo.sort(byDue_);
+    data.dash.todo = collectTodo_(root, slug, today);
   }
   const t = HtmlService.createTemplateFromFile('Dashboard');
   t.dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
@@ -56,14 +56,8 @@ function syncTodo() {
     const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
     const rows = [];
     listProjects_(projectsDir).forEach(slug => {
-      const text = readText_(child_(projectsDir, slug, false), 'dashboard.md');
-      if (!text) return;
-      parseDashboard_(text).todo.forEach(t => {
-        rows.push({ pj: slug, task: t.task, why: t.why, due: t.due, left: daysLeft_(t.due, today),
-          url: resolveLink_(root, 'projects/' + slug, t.link), state: t.state });
-      });
+      collectTodo_(root, slug, today).forEach(t => { t.pj = slug; rows.push(t); });
     });
-    rows.sort(byDue_);
 
     const ss = SpreadsheetApp.getActive();
     const sheet = ss.getSheetByName(TODO_SHEET) || ss.insertSheet(TODO_SHEET);
@@ -71,8 +65,8 @@ function syncTodo() {
     sheet.getRange(1, 1, 1, TODO_HEADERS.length).setValues([TODO_HEADERS]).setFontWeight('bold').setBackground('#f1f3f4');
     sheet.setFrozenRows(1);
     if (rows.length) {
-      const values = rows.map(r => [r.pj, r.task, r.why, r.due, r.left === null ? '' : r.left,
-        r.url ? '=HYPERLINK("' + r.url.replace(/"/g, '""') + '","開く")' : '', r.state]);
+      const values = rows.map(r => [r.pj, r.task, r.owner, r.why, r.due, r.left === null ? '' : r.left,
+        r.url ? '=HYPERLINK("' + r.url.replace(/"/g, '""') + '","開く")' : '', r.state, r.note]);
       sheet.getRange(2, 1, values.length, TODO_HEADERS.length).setValues(values);
       const colors = rows.map(r => {
         const c = r.left === null ? null : r.left <= 3 ? '#ffebe9' : r.left <= 7 ? '#fff8c5' : null;
@@ -81,11 +75,11 @@ function syncTodo() {
       sheet.getRange(2, 1, rows.length, TODO_HEADERS.length).setBackgrounds(colors);
     }
     sheet.setColumnWidth(2, 360);
-    sheet.setColumnWidth(3, 320);
+    sheet.setColumnWidth(4, 320);
 
     const esc = s => { s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const csv = ['pj,task,why,due,days_left,url,state']
-      .concat(rows.map(r => [r.pj, r.task, r.why, r.due, r.left === null ? '' : r.left, r.url, r.state].map(esc).join(',')))
+    const csv = ['pj,id,task,owner,why,due,days_left,url,state,note']
+      .concat(rows.map(r => [r.pj, r.id, r.task, r.owner, r.why, r.due, r.left === null ? '' : r.left, r.url, r.state, r.note].map(esc).join(',')))
       .join('\n') + '\n';
     const settingsDir = child_(root, 'settings', true);
     const it = settingsDir.getFilesByName('todo.csv');
@@ -94,6 +88,35 @@ function syncTodo() {
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * 1PJ分の全体 todo（期限順）。todo.md が無いPJは、以前の書き方（dashboard.md の todo 欄）を読む
+ */
+function collectTodo_(root, slug, today) {
+  const pjDir = child_(child_(root, 'projects', false), slug, false);
+  const assignText = readText_(pjDir, 'todo.md');
+  let rows;
+  if (assignText) {
+    const members = {};
+    const membersDir = child_(root, 'members', false);
+    if (membersDir) {
+      const it = membersDir.getFolders();
+      while (it.hasNext()) {
+        const f = it.next();
+        const id = f.getName();
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) continue;
+        members[id] = parseMemberTodo_(readText_(f, 'todo.md'));
+      }
+    }
+    rows = mergeTodo_(slug, parseTodoAssign_(assignText), members);
+  } else {
+    const dash = readText_(pjDir, 'dashboard.md');
+    rows = dash ? parseDashboard_(dash).todo.map(t => ({ id: '', task: t.task, why: t.why, owner: '', due: t.due, link: t.link, state: t.state, note: '' })) : [];
+    rows.sort(byDue_);
+  }
+  rows.forEach(t => { t.url = t.link ? resolveLink_(root, 'projects/' + slug, t.link) : ''; t.left = daysLeft_(t.due, today); });
+  return rows;
 }
 
 /** dashboard の Web ページの URL をシートに知らせる（メニューから） */

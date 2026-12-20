@@ -15,3 +15,4 @@
 - 2026-12-20 v13: dashboard（Apps Script の Web ページ）と todo シートを実装（tools/apps-script/dashboard.gs, parse.gs, Dashboard.html）。元データは dashboard.md、todo は settings/todo.csv にも書き出す。起動時表示に期限が近い人の todo 3件。gas-deploy に Web アプリの公開手順
 - 2026-12-20 v13.1: dashboard にリンク（Drive のPJフォルダは自動、ほかは dashboard.md の「リンク」）
 - 2026-12-20 v14: human on the loop。評価軸（rubric.md・スコアラー）と施策の一覧（proposals.md）、pm-rubric / pm-propose スキル。dashboard に評価軸と AI のおすすめ施策を表示
+- 2026-12-20 v15: dashboard v8（1PJ1画面、PJ切り替えを外す。KGI・KPI を数字のタイルに、評価軸・施策の中身は畳む、リンクは右上のメニュー、表示する文は25字目安）。todo を1ファイル1人に: 管理者（憲章の「- 管理者:」1名）が projects/<slug>/todo.md で割り振り、担当者は members/<id>/todo.md で状態を変え、全体は ID でつないで決定論的に作る（scripts/todo.sh・Apps Script、harness-guard が管理者以外の書き込みを止める）。pm-todo スキル。grill-me スキル（mattpocock/skills の grill-me を参考に、質問攻めでユースケース・ユーザーストーリーを聞き出す）と templates/user-stories.md。FEAT はユーザーストーリーにひもづける

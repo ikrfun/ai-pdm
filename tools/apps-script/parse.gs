@@ -103,8 +103,54 @@ function parseProject_(text) {
     kind: kind,
     typeLabel: typeLabel,
     stages: stages.map(name => ({ name: name, exit: STAGE_EXIT_[name] || '' })),
-    now: now
+    now: now,
+    manager: ((text.match(/^-\s*管理者[^:：]*[:：]\s*([a-z0-9][a-z0-9-]*)/m) || [])[1] || '')
   };
+}
+
+/**
+ * todo の集約（同時編集が起きないように、ファイルごとに書く人を1人に決めている）
+ *  - projects/<slug>/todo.md       管理者（project.md の「- 管理者:」1名）だけが書く。タスクを作って担当を割り振る
+ *  - members/<id>/todo.md          本人だけが書く。割り振られたタスクの状態と、自分で足したタスク
+ *  - 全体の todo = 上の2つを ID でつないだもの（同じ入力なら必ず同じ結果）
+ */
+const TODO_CLOSED_ = ['完了', '見送り'];
+
+/** projects/<slug>/todo.md: [{id, task, why, owner, due, link}] */
+function parseTodoAssign_(text) {
+  const s = splitSections_(text);
+  return tableRows_(s['タスクと担当'] || []).map(r => ({ id: r[0], task: r[1] || '', why: r[2] || '', owner: r[3] || '', due: r[4] || '', link: r[5] || '' }))
+    .filter(t => t.id && t.task);
+}
+
+/** members/<id>/todo.md: {assigned: {ID: {state, note}}, own: [{pj, task, why, due, link, state}]} */
+function parseMemberTodo_(text) {
+  const s = splitSections_(text);
+  const assigned = {};
+  tableRows_(s['割り振られたタスク'] || []).forEach(r => { if (r[0]) assigned[r[0]] = { state: r[1] || '未着手', note: r[2] || '' }; });
+  const own = tableRows_(s['自分で足したタスク'] || []).map(r => ({ pj: r[0] || '', task: r[1] || '', why: r[2] || '', due: r[3] || '', link: r[4] || '', state: r[5] || '未着手' }))
+    .filter(t => t.task);
+  return { assigned: assigned, own: own };
+}
+
+/**
+ * 1PJ分の全体 todo を作る。members = {id: parseMemberTodo_ の結果}
+ * 返り値: [{id, task, why, owner, due, link, state, note}]（完了・見送りを除き、期限→担当→ID の順）
+ */
+function mergeTodo_(slug, assigns, members) {
+  const out = [];
+  assigns.forEach(a => {
+    const m = members[a.owner];
+    const st = (m && m.assigned[a.id]) || { state: '未着手', note: '' };
+    out.push({ id: a.id, task: a.task, why: a.why, owner: a.owner, due: a.due, link: a.link, state: st.state, note: st.note });
+  });
+  Object.keys(members).sort().forEach(id => {
+    members[id].own.filter(t => !t.pj || t.pj === slug).forEach(t => {
+      out.push({ id: '', task: t.task, why: t.why, owner: id, due: t.due, link: t.link, state: t.state, note: '' });
+    });
+  });
+  const key = t => [t.due || '9999-99-99', t.owner, t.id || '~', t.task].join('\u0000');
+  return out.filter(t => TODO_CLOSED_.indexOf(t.state) < 0).sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
 }
 
 /** 期限までの日数（YYYY-MM-DD 同士）。期限なしは null */
@@ -128,5 +174,5 @@ function normalizePath_(base, rel) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
+  module.exports = { parseTodoAssign_, parseMemberTodo_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
 }

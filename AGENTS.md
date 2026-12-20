@@ -75,7 +75,9 @@
 | 「リリースする」、リリース後の意見・不具合 | feat-release | `feature.md`, `feedback.md` |
 | 「何をもって良い施策とする？」「評価軸を足したい」、KGI・KPIが決まった直後、施策の結果を振り返ったとき | pm-rubric | `rubric.md` |
 | 「次の施策を考えて」「おすすめは？」、週次、定期実行、施策の結果が出た | pm-propose | `proposals.md`, dashboard の AIのおすすめ施策 |
-| 記録を変えたあと、週次、「dashboard 直して」「todo に足して」「これ終わった」 | pm-dashboard | `projects/<slug>/dashboard.md`（dashboard と todo の元データ） |
+| 記録を変えたあと、週次、「dashboard 直して」 | pm-dashboard | `projects/<slug>/dashboard.md`（dashboard の元データ） |
+| 「todo に足して」「〇〇さんに振って」「これ終わった」、人の宿題が生まれたとき | pm-todo | `projects/<slug>/todo.md`（管理者だけ）、`members/<自分>/todo.md`（本人だけ） |
+| 「質問攻めにして」「仕様を聞き出して」、機能がどの利用場面のためか言えないとき | grill-me | `projects/<slug>/user-stories.md`（ユースケース・ユーザーストーリー） |
 | 「何すればいい？」「迷ってる」 | pm-coach | — |
 | 「メンバー管理シートを用意して」、メンバー追加が反映されない | gas-deploy | `tools/apps-script/`（clasp） |
 
@@ -101,6 +103,7 @@
   - `machines/<PC名>.md` がなければ、環境を調べて自分で作る（パス・ツールのバージョン）。絶対パスはここにだけ書き、共有部分では `$PM_ROOT` や名前で参照する。
   - 他メンバーの `now.md` と突き合わせ、同じIssue・同じ場所を触りそうなら作業前に人間に知らせる。
 - 個人領域に書いてよいのは作業者本人のフォルダだけ。他人のフォルダは読むだけ。
+- `projects/<slug>/todo.md`（タスクと割り振り）を書くのは管理者（project.md の「- 管理者:」1名）だけ。担当者は自分の `members/<id>/todo.md` で状態を変える。1ファイル1人なので同時編集で壊れない。
 - PJの一覧は `settings/projects.csv`、メンバー一覧は `settings/members.csv`（メンバー管理シートから自動生成。編集しない）。
 - APIキー・パスワード・口座情報は Drive に置かない。各PCの環境変数やキーチェーンに置く。
 
