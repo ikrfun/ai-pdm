@@ -22,12 +22,16 @@ function onOpen() {
     .addToUi();
 }
 
+/** todo・受付リスト・仮説台帳などをシートに写す間隔（分）。md を変えてからシートに出るまでの最大の遅れ */
+const TODO_EVERY_MIN_ = 10;
+
 function setupTriggers() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   const ss = SpreadsheetApp.getActive();
   ScriptApp.newTrigger('syncMembers').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('syncMembers').timeBased().everyHours(1).create();
-  ScriptApp.newTrigger('syncTodo').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('syncTodo').timeBased().everyMinutes(TODO_EVERY_MIN_).create();
+  PropertiesService.getScriptProperties().setProperty('TODO_TRIGGER', String(TODO_EVERY_MIN_));
   ensureHeader_();
   syncMembers();
   syncTodo();

@@ -52,6 +52,7 @@ function doGet(e) {
 
 /** PJの todo をシートと settings/todo.csv に、受付リストを「受付リスト」タブに書き出す（トリガーとメニューから呼ぶ） */
 function syncTodo() {
+  retuneTodoTrigger_();
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {
@@ -216,6 +217,15 @@ function writeTab_(ss, name, t) {
   sheet.setFrozenRows(1);
   if (t.rows.length) sheet.getRange(2, 1, t.rows.length, n).setValues(t.rows).setWrap(true).setVerticalAlignment('top');
   sheet.getRange(1, 1, Math.max(t.rows.length, 1) + 1, n).createFilter();
+}
+
+/** 以前の「1時間ごと」の syncTodo トリガーを、人の操作なしで TODO_EVERY_MIN_ 分ごとに付け替える */
+function retuneTodoTrigger_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('TODO_TRIGGER') === String(TODO_EVERY_MIN_)) return;
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'syncTodo').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('syncTodo').timeBased().everyMinutes(TODO_EVERY_MIN_).create();
+  props.setProperty('TODO_TRIGGER', String(TODO_EVERY_MIN_));
 }
 
 /** dashboard の Web ページの URL をシートに知らせる（メニューから） */
