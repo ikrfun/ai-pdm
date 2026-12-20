@@ -32,6 +32,16 @@ if [ -n "$path" ]; then
         exit 2
       fi ;;
   esac
+  # 全体の todo（タスクと割り振り）: 管理者だけが書く。担当者は自分の members/<id>/todo.md で状態を変える
+  case "$rel" in
+    projects/*/todo.md)
+      pj="$(printf '%s' "$rel" | cut -d/ -f2)"
+      mgr="$(grep -m1 -E '^- 管理者' "$ROOT/projects/$pj/project.md" 2>/dev/null | sed -E 's/^- 管理者[^:：]*[:：][[:space:]]*([a-z0-9-]*).*/\1/')"
+      if [ -n "$mgr" ] && [ "$mgr" != "${PM_MEMBER:-}" ]; then
+        echo "projects/$pj/todo.md は管理者（$mgr）だけが書く。作業者（${PM_MEMBER:-PM_MEMBER未設定}）は members/${PM_MEMBER:-<id>}/todo.md で状態を変えるか、「自分で足したタスク」に書くこと。割り振りの変更は管理者に頼む。" >&2
+        exit 2
+      fi ;;
+  esac
   # 個人領域: 本人のフォルダ以外には書かない
   case "$rel" in
     members/*/*)

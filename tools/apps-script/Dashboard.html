@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --ink:#1f2328; --sub:#656d76; --faint:#8c959f; --line:#e3e8ee; --bg:#f6f8fa; --now:#0969da; --nowbg:#ddf4ff; --done:#1a7f37; --bad:#cf222e; --warn:#9a6700; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; color:var(--ink); background:var(--bg); font-size:15px; line-height:1.7; }
+  a { color:var(--now); text-decoration:none; } a:hover { text-decoration:underline; }
+  .hidden { display:none !important; }
+
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  .bar { max-width:820px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:14px; }
+  .pj { font-size:17px; font-weight:700; }
+  .type, .upd { font-size:12px; color:var(--sub); }
+  nav { margin-left:auto; display:flex; gap:2px; background:var(--bg); padding:3px; border-radius:8px; }
+  nav button { border:0; background:transparent; padding:5px 14px; border-radius:6px; cursor:pointer; font-size:13px; color:var(--sub); }
+  nav button[aria-pressed="true"] { background:#fff; color:var(--ink); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  details.links { position:relative; font-size:13px; }
+  details.links summary { cursor:pointer; color:var(--sub); list-style:none; padding:4px 8px; border-radius:6px; }
+  details.links summary::-webkit-details-marker { display:none; }
+  details.links[open] summary, details.links summary:hover { background:var(--bg); }
+  details.links .menu { position:absolute; right:0; top:32px; z-index:2; background:#fff; border:1px solid var(--line); border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.1); padding:6px 0; min-width:240px; }
+  details.links .menu a { display:block; padding:6px 14px; color:var(--ink); white-space:nowrap; }
+  details.links .menu a:hover { background:var(--bg); text-decoration:none; }
+
+  main { max-width:820px; margin:0 auto; padding:28px 24px 64px; }
+  section.block { margin-bottom:32px; }
+  .lbl { font-size:12px; color:var(--sub); font-weight:600; letter-spacing:.02em; margin-bottom:8px; }
+  .purpose { font-size:20px; font-weight:700; line-height:1.5; }
+
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .tile.kgi { border-color:var(--now); box-shadow:inset 0 0 0 1px var(--now); }
+  .tile .k { font-size:12px; color:var(--sub); }
+  .tile .v { font-size:26px; font-weight:600; line-height:1.3; font-variant-numeric:tabular-nums; }
+  .tile .tag { font-size:10px; font-weight:700; color:var(--now); margin-right:4px; }
+  details.more { margin-top:8px; font-size:13px; color:var(--sub); }
+  details.more summary { cursor:pointer; }
+  details.more ul { margin:6px 0 0; padding-left:18px; }
+
+  .stages { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .chip { border:1px solid var(--line); background:#fff; color:var(--faint); border-radius:14px; padding:3px 12px; cursor:pointer; font-size:13px; }
+  .chip.done { color:var(--done); border-color:#aceebb; background:#f0fff4; }
+  .chip.now { background:var(--now); color:#fff; border-color:var(--now); font-weight:700; }
+  .chip.sel:not(.now) { border-color:var(--now); color:var(--now); }
+  .arrow { color:var(--faint); font-size:12px; }
+  .exit { font-size:13px; color:var(--sub); margin-top:8px; }
+
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .dir { font-size:16px; font-weight:600; margin:0 0 14px; }
+  .tl { position:relative; margin:0; padding:0; list-style:none; }
+  .tl li { position:relative; padding:0 0 12px 22px; }
+  .tl li:last-child { padding-bottom:0; }
+  .tl li::before { content:""; position:absolute; left:4px; top:8px; width:9px; height:9px; border-radius:50%; background:#fff; border:2px solid var(--faint); }
+  .tl li:not(:last-child)::after { content:""; position:absolute; left:9px; top:21px; bottom:2px; width:1px; background:var(--line); }
+  .tl li.now::before { background:var(--now); border-color:var(--now); }
+  .tl li.goal::before { border-color:var(--done); }
+  .tl .w { font-size:12px; color:var(--sub); }
+  .tl li.now .w { color:var(--now); font-weight:700; }
+  .tl .it { font-size:14px; }
+  .tl li.now .it { font-weight:600; }
+  .tentative { font-size:12px; color:var(--faint); margin-top:12px; }
+
+  .row { display:flex; gap:12px; align-items:baseline; padding:9px 0; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; padding-top:0; }
+  .score { flex:none; font-weight:700; color:var(--now); font-variant-numeric:tabular-nums; width:30px; }
+  .row details { flex:1; }
+  .row summary { cursor:pointer; list-style:none; }
+  .row summary::-webkit-details-marker { display:none; }
+  .row summary::after { content:" ▸"; color:var(--faint); font-size:11px; }
+  .row details[open] summary::after { content:" ▾"; }
+  .row .meta { font-size:13px; color:var(--sub); margin-top:4px; }
+  .id { font-size:11px; color:var(--faint); margin-left:4px; }
+  .pill { flex:none; font-size:11px; padding:1px 8px; border-radius:10px; background:var(--bg); color:var(--sub); }
+  .pill.fatal { background:#ffebe9; color:var(--bad); }
+  .pill.big { background:#fff8c5; color:var(--warn); }
+  .state { margin-left:auto; flex:none; font-size:12px; color:var(--sub); }
+  .foot { font-size:13px; color:var(--sub); margin-top:12px; }
+
+  .todo .row { align-items:center; }
+  .due { flex:none; width:64px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .due b { display:block; font-size:11px; font-weight:600; color:var(--sub); }
+  .soon .due b { color:var(--bad); } .near .due b { color:var(--warn); }
+  .row.soon { box-shadow:inset 3px 0 0 var(--bad); padding-left:10px; }
+  .row.near { box-shadow:inset 3px 0 0 #d4a72c; padding-left:10px; }
+  .task { flex:1; }
+  .task .why { display:block; font-size:12px; color:var(--sub); }
+  .who { flex:none; font-size:12px; color:var(--sub); background:var(--bg); border-radius:10px; padding:1px 8px; }
+  .empty { background:#fff8c5; padding:12px 16px; border-radius:8px; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <span class="pj" id="pj"></span><span class="type" id="type"></span>
+  <nav>
+    <button data-view="dash" aria-pressed="true">dashboard</button>
+    <button data-view="todo" aria-pressed="false">todo</button>
+  </nav>
+  <details class="links"><summary>リンク ▾</summary><div class="menu" id="links"></div></details>
+</div></header>
+
+<main>
+  <div id="dash">
+    <section class="block"><div class="lbl">目的</div><div class="purpose" id="purpose"></div></section>
+
+    <section class="block">
+      <div class="lbl">KGI・KPI</div>
+      <div class="tiles" id="metrics"></div>
+      <details class="more" id="rubric"></details>
+    </section>
+
+    <section class="block">
+      <div class="lbl">ステージ</div>
+      <div class="stages" id="stagebar"></div>
+      <div class="exit" id="stageinfo"></div>
+    </section>
+
+    <section class="block">
+      <div class="lbl">向かっている方向とこの先</div>
+      <div class="card">
+        <p class="dir" id="dir"></p>
+        <ul class="tl" id="flow"></ul>
+        <div class="tentative">この先のタスクは暫定の見通し</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="lbl">AI のおすすめ施策</div>
+      <div class="card"><div id="props"></div><div class="foot" id="propOther"></div></div>
+    </section>
+
+    <section class="block">
+      <div class="lbl">いまある課題と仮説</div>
+      <div class="card"><div id="hyps"></div><div class="foot" id="risks"></div><div class="foot" id="intake"></div></div>
+    </section>
+    <div class="upd" id="upd"></div>
+  </div>
+
+  <div id="todo" class="hidden">
+    <div class="lbl">人のタスク（期限が近い順）</div>
+    <div class="card todo" id="todoRows"></div>
+    <div class="foot">タスクを作って割り振るのは管理者、状態を変えるのは担当者。エージェントに「〇〇終わった」「〇〇を todo に」と言えば記録されます。</div>
+  </div>
+</main>
+
+<script>
+const D = <?!= dataJson ?>;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link = (html, url) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${html}</a>` : html;
+// 「名前（H-01）」→ 名前 + 小さく ID
+const named = s => { const m = String(s || '').match(/^(.*?)（([A-Z][A-Za-z]*[-_][0-9][^）]*)）\s*$/); return m ? `${esc(m[1])}<span class="id">${esc(m[2])}</span>` : esc(s); };
+
+$("pj").textContent = D.slug;
+$("type").textContent = String(D.project.typeLabel).split("（")[0];
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $("dash").classList.toggle('hidden', b.dataset.view !== 'dash');
+  $("todo").classList.toggle('hidden', b.dataset.view !== 'todo');
+}));
+
+if (!D.dash) {
+  $("dash").innerHTML = '<div class="empty">このPJには dashboard.md がまだありません。エージェントに「dashboard を作って」と頼んでください。</div>';
+} else {
+  const d = D.dash, p = D.project;
+  $("upd").textContent = '更新 ' + (d.updated || '—');
+  $("links").innerHTML = d.links.map(l => link(esc(l.name), l.url)).join('');
+  $("purpose").textContent = d.purpose || '（未記入）';
+  $("metrics").innerHTML = d.metrics.map((m, i) =>
+    `<div class="tile ${i === 0 ? 'kgi' : ''}" title="${esc(m.note)}"><div class="k">${i === 0 ? '<span class="tag">KGI</span>' : ''}${esc(m.name)}</div><div class="v">${esc(m.value)}</div></div>`).join('') || '（未記入）';
+
+  const r = D.rubric || { scorers: [] };
+  $("rubric").innerHTML = r.scorers.length
+    ? `<summary>評価軸 ${r.scorers.length}つ</summary><ul>${r.scorers.map(x => `<li title="${esc(x.what)}">${named(x.name)}　合格 ${esc(x.pass)}・重み ${esc(x.weight)}</li>`).join('')}</ul><div>${link('評価軸の詳細', D.rubricUrl)}</div>`
+    : '<summary>評価軸はまだありません</summary>エージェントに「評価軸を決めよう」と頼んでください。';
+
+  let sel = p.now >= 0 ? p.now : 0;
+  const drawStages = () => {
+    $("stagebar").innerHTML = p.stages.map((s, i) =>
+      `<button class="chip ${i < p.now ? 'done' : i === p.now ? 'now' : ''} ${i === sel ? 'sel' : ''}" data-i="${i}">${esc(s.name)}</button>`).join('<span class="arrow">›</span>');
+    const s = p.stages[sel];
+    $("stageinfo").innerHTML = (sel === p.now ? 'いまここ。' : esc(s.name) + '：') + '次へ進む条件 ' + esc(s.exit)
+      + (p.now < 0 ? '（project.md のステージが読めません）' : '');
+    $("stagebar").querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { sel = +c.dataset.i; drawStages(); }));
+  };
+  drawStages();
+
+  $("dir").textContent = d.direction || '（未記入）';
+  $("flow").innerHTML = d.flow.map((f, i) =>
+    `<li class="${i === 0 ? 'now' : /出口/.test(f.when) ? 'goal' : ''}"><div class="w">${esc(f.when)}</div><div class="it">${f.items.map(named).join('　・　')}</div></li>`).join('');
+
+  const props = D.proposals || [];
+  const open = props.filter(x => x.state === '提案').sort((a, b) => b.score - a.score).slice(0, 3);
+  $("props").innerHTML = open.length ? open.map(x =>
+    `<div class="row"><span class="score">${x.score ? x.score.toFixed(1) : '—'}</span><details><summary>${named(x.name)}</summary><div class="meta">${x.why ? esc(x.why) + '<br>' : ''}${x.ask ? '人に頼むこと: ' + esc(x.ask) + '<br>' : ''}${link('詳細', x.url)}</div></details></div>`).join('')
+    : '<div class="row">いまおすすめはありません。エージェントに「次の施策を考えて」と頼めます。</div>';
+  const cnt = st => props.filter(x => x.state === st).length;
+  $("propOther").innerHTML = props.length ? `採用 ${cnt('採用')}・実施中 ${cnt('実施中')}・見送り ${cnt('見送り')}　${link('一覧', D.proposalsUrl)}　<span style="color:var(--faint)">採用・見送りはエージェントに一言で</span>` : '';
+
+  const pc = { '致命的': 'fatal', '主要': 'fatal', '大': 'big' };
+  $("hyps").innerHTML = d.hyps.map(h =>
+    `<div class="row" title="${esc(h.how)}"><span class="pill ${pc[h.weight] || ''}">${esc(h.weight)}</span><span>${link(named(h.name), h.url)}</span><span class="state">${esc(h.state)}</span></div>`).join('') || '（未記入）';
+  const ik = D.intake;
+  $("intake").innerHTML = ik && ik.total ? `クライアントからの受付: 未対応 ${ik.open}件（機能にひもづかないもの ${ik.noFeat}件）　${link('受付リスト', ik.url)}` : '';
+  $("risks").innerHTML = d.risks.length ? 'リスク: ' + d.risks.map(x => link(named(x.name), x.url)).join('　') : '';
+
+  $("todoRows").innerHTML = d.todo.map(t => {
+    const cls = t.left === null ? '' : t.left <= 3 ? 'soon' : t.left <= 7 ? 'near' : '';
+    const left = t.left === null ? '期限なし' : t.left < 0 ? `${-t.left}日超過` : t.left === 0 ? '今日' : `あと${t.left}日`;
+    const due = t.due ? esc(t.due.slice(5).replace('-', '/')) : '';
+    const more = [t.body, t.done ? '完了条件: ' + t.done : '', t.start ? '着手 ' + t.start : '', t.note ? '備考: ' + t.note : ''].filter(Boolean).map(esc).join('<br>');
+    return `<div class="row ${cls}"><span class="due">${due}<b>${left}</b></span><span class="task">${more ? `<details><summary>${esc(t.task)}</summary><div class="meta">${more}${t.url ? '<br>' + link('詳細', t.url) : ''}</div></details>` : link(esc(t.task), t.url)}</span>${t.owner ? `<span class="who">${esc(t.owner)}</span>` : ''}<span class="state">${esc(t.state)}</span></div>`;
+  }).join('') || '<div class="row">いまやることはありません</div>';
+}
+</script>
+</body>
+</html>

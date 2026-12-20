@@ -2,6 +2,7 @@
 
 - slug: <slug>
 - 種類: 新規事業   <!-- 新規事業 / 研究・技術検証（研究は templates/research/charter.md を使う） -->
+- 管理者: <id>   <!-- todo を作って割り振る人。1名だけ（members/ の id） -->
 - 事業ステージ: アイデア   <!-- アイデア / 課題の検証 / 解決策の検証 / 市場適合 / 拡大 / 撤退 -->
 - 現在の局面: 立ち上げ   <!-- 立ち上げ / 計画 / 実行 / 監視・コントロール / 終結 -->
 - 北極星指標: （strategy/growth.md）
@@ -57,11 +58,11 @@
 ## 5. 置き場所（repo・タスク・会議）
 | 種類 | 場所（URL/パス） | 備考 |
 |---|---|---|
-| PJ管理（この憲章など） | pm-harness/projects/<slug>/（Google Drive） |  |
+| PJ管理（この憲章など） | <ワークスペース>/projects/<slug>/（Google Drive） |  |
 | タスク（開発・調査） | <GitHub Project のURL> | type:dev / type:research |
 | コード | <GitHub リポジトリのURL> | 開発PJのみ |
 | 会議の記録 | <Google Meet/[<slug>] 定例 のURL> | 索引は meetings.md |
-| 資料・成果物 | pm-harness/projects/<slug>/files/ |  |
+| 資料・成果物 | <ワークスペース>/projects/<slug>/files/ |  |
 
 ## 6. 制約
 - 期限:

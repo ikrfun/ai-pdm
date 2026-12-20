@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# セッション開始時に、全プロジェクトの現在地を短く表示する（macOS標準bash 3.2でも動く書き方）。
+# セッション開始時に、このワークスペースのPJ（1ワークスペース＝1PJ）の現在地を短く表示する（macOS標準bash 3.2でも動く書き方）。
 # Claude Code: SessionStart フック。Codex/Kiro: 会話の最初に実行する（AGENTS.md 参照）。
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 cd "$ROOT" || exit 0
@@ -127,13 +127,19 @@ for dir in projects/*/; do
     rwarn=""; [ "$rh_tmp" -gt 0 ] && rwarn=" ⚠ 判定基準が（仮）の仮説 ${rh_tmp}件（エージェントへ: 次の実験の前に人間と決めること）"
     echo "    研究仮説 ${rh_all}件（未確定 ${rh_open}）/ 実験 進行中 ${e_run}・完了 ${e_done} / 主指標の最良値: ${best:-未記録}${rwarn}"
   fi
+  # 人のtodo（todo.md＋members/<id>/todo.md を集めたもの）期限が近い3件。PM_MEMBER があれば自分の分
+  pjslug="$(basename "$dir")"
+  PM_ROOT="$ROOT" bash "$ROOT/scripts/todo.sh" "$pjslug" "${PM_MEMBER:-}" 2>/dev/null | head -3 \
+    | while IFS="$(printf '\t')" read -r due owner tid task st; do
+        echo "    todo: ${task}（${due}・${owner}${st:+・$st}）"
+      done
   # 進行中の FEAT
   for ff in "$dir"features/FEAT_*/feature.md; do
     [ -f "$ff" ] || continue
     fst="$(grep -m1 '^- 状態:' "$ff" | sed 's/^- 状態:[[:space:]]*//; s/[[:space:]]*<!--.*//')"
     case "$fst" in 完了*|見送り*|候補*) continue ;; esac
     fname="$(head -1 "$ff" | sed 's/^# *//')"
-    fown="$(grep -m1 '^- 担当:' "$ff" | sed 's/^- 担当:[[:space:]]*//')"
+    fown="$(grep -m1 '^- 担当' "$ff" | sed -E 's/^- 担当[^:：]*[:：][[:space:]]*//')"
     fend="$(grep -m1 '^- スプリント:' "$ff" | sed -E 's/.*〜[[:space:]]*([0-9-]+).*/\1/')"
     frev="$(grep -m1 '^- レビュー回数:' "$ff" | sed 's/^- レビュー回数:[[:space:]]*//')"
     late=""
@@ -141,8 +147,18 @@ for dir in projects/*/; do
       left=$(( ($(to_epoch "$fend") - now) / 86400 ))
       late=" / 残り${left}日"; [ "$left" -lt 0 ] && late=" / ⚠ スプリント終了から$(( -left ))日超過"
     fi
-    echo "    - ${fname}: ${fst} / 担当 ${fown:-未定}${late} / レビュー ${frev:-0}"
+    chk=""
+    case "$fst" in 清書*|最終レビュー*|開発*)
+      miss=$(sed -n '/^### 開発前チェック/,/^##/p' "$ff" | grep -c '^- \[ \]')
+      [ "$miss" -gt 0 ] && chk=" / ⚠ 開発前チェックが${miss}件未了のまま開発中（エージェントへ: pm-check で行動例つきで知らせる）" ;;
+    esac
+    echo "    - ${fname}: ${fst} / 担当 ${fown:-未定}${late} / レビュー ${frev:-0}${chk}"
   done
+  # 受付リスト（未対応の件数）
+  if [ -f "$dir/intake.md" ]; then
+    iopen=$(sed -n '/^## 受付/,/^## /p' "$dir/intake.md" | grep -E '^\| *IN-' | awk -F'|' '{gsub(/^ +| +$/,"",$11); if ($11=="" || $11=="未対応") n++} END {print n+0}')
+    [ "$iopen" -gt 0 ] && echo "    受付リスト: 未対応 ${iopen}件（機能の担当者の todo に出ている。機能のないものは週次の全員会議で判定）"
+  fi
 done
 [ "$found" -eq 0 ] && echo "- プロジェクトはまだありません。pm-start で立ち上げられます。"
 # projects.csv にあるのにフォルダがないPJを知らせる

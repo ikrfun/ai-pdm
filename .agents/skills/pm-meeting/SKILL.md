@@ -23,5 +23,6 @@ description: 会議（Google Meetの定例など）のメモや文字起こし�
    gh project item-add <Project番号> --owner <owner> --url <作ったIssueのURL>
    ```
    GitHub に繋がらないときは、下書きを人間に渡して終わる。
-5. `meetings.md` に1行追記する: 日付 / 会議名 / メモ・文字起こし・録画のURL / 決定ID / 作ったIssue番号 / 次回日付。
-6. 次回の定例日を project.md と照らし、ずれていれば指摘する。
+5. クライアントの要望・不具合・意見が出ていたら、続けて pm-intake で受付リストに下書きする（文字起こしのリンク付き、機能にひもづける）。
+6. `meetings.md` に1行追記する: 日付 / 会議名 / メモ・文字起こし・録画のURL / 決定ID / 作ったIssue番号 / 次回日付。
+7. 次回の定例日を project.md と照らし、ずれていれば指摘する。

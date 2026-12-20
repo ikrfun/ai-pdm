@@ -4,7 +4,7 @@
 
 | 置き場所 | 置くもの | 置かないもの |
 |---|---|---|
-| **Google Drive**（このフォルダ pm-harness を含む） | PJ管理（憲章・計画・リスク・決定・週次要約・会議の索引）、会議の記録（Meetの録画・文字起こし・Geminiのメモ）、資料・成果物 | タスクの一覧・進捗 |
+| **Google Drive**（このワークスペースのフォルダを含む） | PJ管理（憲章・計画・リスク・決定・週次要約・会議の索引）、会議の記録（Meetの録画・文字起こし・Geminiのメモ）、資料・成果物 | タスクの一覧・進捗 |
 | **GitHub Projects / Issues** | 開発タスク、調査タスク（タスク化したものはすべて）。進捗・担当・期限。開発PJのコード | 議事録の本文、PJ方針 |
 
 PJ管理の Markdown は軽く保ち、議事録本文・録画・タスク詳細は持たない（リンクだけ）。
@@ -12,7 +12,7 @@ PJ管理の Markdown は軽く保ち、議事録本文・録画・タスク詳�
 ## Google Drive の構成（推奨）
 ```
 マイドライブ/
-├── pm-harness/                  ← PJ管理の置き場（この型）
+├── <PJ>-ai-pdm/                ← このPJのワークスペース（型＋PJ管理）
 │   └── projects/<slug>/
 │       ├── project.md / plan.md / registers/ / status/ / retro/
 │       ├── meetings.md          ← 会議の索引（日付・Driveのリンク・決定ID・作ったIssue）
