@@ -2,6 +2,7 @@
  * pm-harness メンバー管理シート用 Apps Script
  *  - シートに行を足すと members/<id>/（personal.md, now.md, log/, machines/）を作る
  *  - members.csv を settings/ に書き出す（PC上のエージェントが読むため）
+ *  - dashboard（Web ページ）と todo シートは dashboard.gs
  * pm-harness フォルダ: このシートが置かれているフォルダを自動で使う
  *   （別の場所に置く場合だけ、スクリプトプロパティ PM_HARNESS_FOLDER_ID で上書き）。
  * 初期設定: シートのメニュー「pm-harness → 初期設定（最初に1回）」で権限を許可し、トリガーを作る。
@@ -14,6 +15,8 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('pm-harness')
     .addItem('初期設定（最初に1回）', 'setupTriggers')
     .addItem('個人領域を作成・CSVを書き出し', 'syncMembers')
+    .addItem('todo を更新', 'syncTodo')
+    .addItem('dashboard の URL を表示', 'showDashboardUrl')
     .addToUi();
 }
 
@@ -22,8 +25,10 @@ function setupTriggers() {
   const ss = SpreadsheetApp.getActive();
   ScriptApp.newTrigger('syncMembers').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('syncMembers').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('syncTodo').timeBased().everyHours(1).create();
   ensureHeader_();
   syncMembers();
+  syncTodo();
   SpreadsheetApp.getActive().toast('初期設定が終わりました。行を足すと個人領域が作られます。');
 }
 

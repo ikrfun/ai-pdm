@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --ink:#1f2328; --sub:#59636e; --line:#d1d9e0; --bg:#f6f8fa; --now:#0969da; --done:#1a7f37; --bad:#cf222e; --warn:#9a6700; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; color:var(--ink); background:var(--bg); font-size:14px; line-height:1.6; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:10px 24px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  select { font-size:15px; font-weight:700; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .type, .upd { font-size:12px; color:var(--sub); }
+  nav { margin-left:auto; display:flex; gap:4px; }
+  nav button { border:1px solid var(--line); background:#fff; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:13px; }
+  nav button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { max-width:1000px; margin:0 auto; padding:20px 24px 48px; }
+  .hidden { display:none !important; }
+  a { color:var(--now); text-decoration:none; } a:hover { text-decoration:underline; }
+  .box { background:#fff; border:1px solid var(--line); border-left:4px solid var(--ink); border-radius:6px; padding:12px 16px; margin-bottom:14px; }
+  .lbl { font-size:11px; color:var(--sub); font-weight:600; }
+  .purpose { font-size:16px; font-weight:600; }
+  #metrics { display:flex; flex-wrap:wrap; gap:6px 28px; margin-top:2px; }
+  .m { white-space:nowrap; }
+  .m .v { font-size:18px; font-weight:700; margin-right:6px; }
+  .m .k { font-size:12px; color:var(--sub); }
+  .m.kgi .k { color:var(--ink); font-weight:600; }
+  .stagebar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; font-size:12px; }
+  .stagebar .lbl { margin-right:4px; }
+  .chip { border:1px solid var(--line); background:#fff; color:var(--sub); border-radius:12px; padding:2px 10px; cursor:pointer; font-size:12px; }
+  .chip.done { background:#dafbe1; color:var(--done); border-color:#aceebb; }
+  .chip.now { background:var(--now); color:#fff; border-color:var(--now); font-weight:700; }
+  .chip.sel { outline:2px solid #54aeff; outline-offset:1px; }
+  .arrow { color:#8c959f; }
+  .stageinfo { background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 12px; font-size:13px; margin-bottom:14px; }
+  .stageinfo b { color:var(--now); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .card h2 { font-size:13px; color:var(--sub); font-weight:600; margin:0 0 8px; }
+  .dir { font-size:15px; font-weight:600; margin:0 0 6px; }
+  .fl { display:flex; gap:10px; padding:4px 0; font-size:14px; }
+  .fl .w { flex:none; width:120px; font-size:12px; color:var(--sub); padding-top:2px; }
+  .fl.now .w { color:var(--now); font-weight:700; }
+  .fl.goal .w { color:var(--done); font-weight:700; }
+  .tentative { font-size:11px; color:var(--sub); }
+  .hy { display:flex; gap:8px; align-items:baseline; padding:5px 0; border-bottom:1px solid #eef1f4; font-size:14px; }
+  .hy:last-child { border-bottom:none; }
+  .hy .s { color:var(--sub); font-size:12px; margin-left:auto; text-align:right; }
+  .pill { font-size:11px; padding:0 6px; border-radius:8px; flex:none; background:var(--bg); color:var(--sub); }
+  .pill.fatal { background:#ffebe9; color:var(--bad); }
+  .pill.big { background:#fff8c5; color:var(--warn); }
+  .sub { font-size:12px; color:var(--sub); margin-top:10px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); font-size:14px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--bg); color:var(--sub); font-size:12px; font-weight:600; }
+  td.why { color:var(--sub); font-size:13px; }
+  tr.soon td:first-child { border-left:4px solid var(--bad); }
+  tr.near td:first-child { border-left:4px solid #d4a72c; }
+  .left { font-size:12px; font-weight:700; white-space:nowrap; }
+  .soon .left { color:var(--bad); }
+  .near .left { color:var(--warn); }
+  .note { font-size:12px; color:var(--sub); margin-top:10px; }
+  .empty { background:#fff8c5; padding:12px 16px; border-radius:6px; }
+</style>
+</head>
+<body>
+<header>
+  <select id="pj" aria-label="プロジェクト"></select>
+  <span class="type" id="type"></span>
+  <nav>
+    <button data-view="dash" aria-pressed="true">dashboard</button>
+    <button data-view="todo" aria-pressed="false">todo</button>
+  </nav>
+  <span class="upd" id="upd"></span>
+</header>
+
+<main>
+  <section id="dash">
+    <div class="box"><div class="lbl">目的</div><div class="purpose" id="purpose"></div></div>
+    <div class="box"><div class="lbl">KGI・KPI</div><div id="metrics"></div></div>
+    <div class="stagebar" id="stagebar"></div>
+    <div class="stageinfo" id="stageinfo"></div>
+    <div class="card">
+      <h2>向かっている方向</h2>
+      <p class="dir" id="dir"></p>
+      <div id="flow"></div>
+      <div class="tentative">※ この先のタスクは記録から組み立てた暫定の見通し</div>
+    </div>
+    <div class="card">
+      <h2>いまある課題と仮説</h2>
+      <div id="hyps"></div>
+      <div class="sub" id="risks"></div>
+    </div>
+  </section>
+
+  <section id="todo" class="hidden">
+    <table>
+      <thead><tr><th>やること</th><th>なぜ</th><th style="width:70px">期限</th><th style="width:70px">残り</th><th style="width:60px">詳細</th></tr></thead>
+      <tbody id="todoRows"></tbody>
+    </table>
+    <div class="note">人のタスクだけ。期限が近い順。赤＝3日以内、黄＝7日以内。スプレッドシートの todo タブと同じ内容です。</div>
+  </section>
+</main>
+
+<script>
+const D = <?!= dataJson ?>;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link = (text, url) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
+
+$("pj").innerHTML = D.slugs.map(s => `<option ${s === D.slug ? 'selected' : ''}>${esc(s)}</option>`).join('');
+$("pj").addEventListener('change', e => { window.top.location.href = D.baseUrl + '?pj=' + encodeURIComponent(e.target.value); });
+$("type").textContent = D.project.typeLabel;
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $("dash").classList.toggle('hidden', b.dataset.view !== 'dash');
+  $("todo").classList.toggle('hidden', b.dataset.view !== 'todo');
+}));
+
+if (!D.dash) {
+  $("dash").innerHTML = '<div class="empty">このPJには dashboard.md がまだありません。エージェントに「dashboard を作って」と頼んでください。</div>';
+} else {
+  const d = D.dash, p = D.project;
+  $("upd").textContent = '更新 ' + (d.updated || '—');
+  $("purpose").textContent = d.purpose || '（未記入）';
+  $("metrics").innerHTML = d.metrics.map((m, i) =>
+    `<span class="m ${i === 0 ? 'kgi' : ''}" title="${esc(m.note)}"><span class="v">${esc(m.value)}</span><span class="k">${i === 0 ? 'KGI ' : ''}${esc(m.name)}</span></span>`).join('') || '（未記入）';
+
+  let sel = p.now >= 0 ? p.now : 0;
+  const drawStages = () => {
+    $("stagebar").innerHTML = '<span class="lbl">ステージ</span>' + p.stages.map((s, i) =>
+      `<button class="chip ${i < p.now ? 'done' : i === p.now ? 'now' : ''} ${i === sel ? 'sel' : ''}" data-i="${i}">${esc(s.name)}</button>`).join('<span class="arrow">›</span>');
+    const s = p.stages[sel];
+    $("stageinfo").innerHTML = `<b>${esc(s.name)}</b>${sel === p.now ? '（いまここ）' : ''}: 出口 ${esc(s.exit)}`
+      + (p.now < 0 ? '　※ project.md のステージが読めません' : '');
+    $("stagebar").querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { sel = +c.dataset.i; drawStages(); }));
+  };
+  drawStages();
+
+  $("dir").textContent = d.direction || '（未記入）';
+  $("flow").innerHTML = d.flow.map((f, i) =>
+    `<div class="fl ${i === 0 ? 'now' : i === d.flow.length - 1 && /出口/.test(f.when) ? 'goal' : ''}"><span class="w">${esc(f.when)}</span><span>${f.items.map(esc).join(' ／ ')}</span></div>`).join('');
+
+  const pc = { '致命的': 'fatal', '主要': 'fatal', '大': 'big' };
+  $("hyps").innerHTML = d.hyps.map(h =>
+    `<div class="hy"><span class="pill ${pc[h.weight] || ''}">${esc(h.weight)}</span>${link(h.name, h.url)}<span class="s">${esc(h.state)}${h.how ? ' → ' + esc(h.how) : ''}</span></div>`).join('') || '（未記入）';
+  $("risks").innerHTML = d.risks.length ? '気になっているリスク: ' + d.risks.map(r => link(r.name, r.url)).join(' ／ ') : '';
+
+  $("todoRows").innerHTML = d.todo.map(t => {
+    const cls = t.left === null ? '' : t.left <= 3 ? 'soon' : t.left <= 7 ? 'near' : '';
+    const left = t.left === null ? '' : t.left < 0 ? `${-t.left}日超過` : `あと${t.left}日`;
+    return `<tr class="${cls}"><td>${esc(t.task)}</td><td class="why">${esc(t.why)}</td><td>${esc((t.due || '').slice(5).replace('-', '/'))}</td><td class="left">${left}</td><td>${t.url ? link('開く ↗', t.url) : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="5">いまやることはありません</td></tr>';
+}
+</script>
+</body>
+</html>

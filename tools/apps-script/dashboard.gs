@@ -1,0 +1,141 @@
+/**
+ * dashboard（Web ページ）と todo（シート）
+ *  - 元データ: projects/<slug>/dashboard.md と project.md（エージェントが pm-dashboard スキルで更新）
+ *  - Web ページ: デプロイした URL に ?pj=<slug> を付けて開く（付けなければ最初のPJ）
+ *  - todo シート: syncTodo() が全PJの「todo（人のタスクだけ）」を期限順に並べ、settings/todo.csv も書き出す
+ */
+const TODO_SHEET = 'todo';
+const TODO_HEADERS = ['PJ', 'やること', 'なぜ', '期限', '残り日数', '詳細', '状態'];
+
+function doGet(e) {
+  const root = DriveApp.getFolderById(getRootId_());
+  const projectsDir = child_(root, 'projects', false);
+  const slugs = listProjects_(projectsDir);
+  if (!slugs.length) return HtmlService.createHtmlOutput('projects/ にPJがありません');
+  const slug = (e && e.parameter && slugs.indexOf(e.parameter.pj) >= 0) ? e.parameter.pj : slugs[0];
+  const pjDir = child_(projectsDir, slug, false);
+  const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+
+  const dashText = readText_(pjDir, 'dashboard.md');
+  const data = {
+    slug: slug,
+    slugs: slugs,
+    today: today,
+    baseUrl: ScriptApp.getService().getUrl(),
+    project: parseProject_(readText_(pjDir, 'project.md')),
+    dash: dashText ? parseDashboard_(dashText) : null
+  };
+  if (data.dash) {
+    const resolve = rel => rel ? resolveLink_(root, 'projects/' + slug, rel) : '';
+    data.dash.hyps.forEach(h => { h.url = resolve(h.link); });
+    data.dash.risks.forEach(r => { r.url = resolve(r.link); });
+    data.dash.todo.forEach(t => { t.url = resolve(t.link); t.left = daysLeft_(t.due, today); });
+    data.dash.todo.sort(byDue_);
+  }
+  const t = HtmlService.createTemplateFromFile('Dashboard');
+  t.dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
+  return t.evaluate()
+    .setTitle('dashboard: ' + slug)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** 全PJの todo をシートと settings/todo.csv に書き出す（トリガーとメニューから呼ぶ） */
+function syncTodo() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const root = DriveApp.getFolderById(getRootId_());
+    const projectsDir = child_(root, 'projects', false);
+    const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+    const rows = [];
+    listProjects_(projectsDir).forEach(slug => {
+      const text = readText_(child_(projectsDir, slug, false), 'dashboard.md');
+      if (!text) return;
+      parseDashboard_(text).todo.forEach(t => {
+        rows.push({ pj: slug, task: t.task, why: t.why, due: t.due, left: daysLeft_(t.due, today),
+          url: resolveLink_(root, 'projects/' + slug, t.link), state: t.state });
+      });
+    });
+    rows.sort(byDue_);
+
+    const ss = SpreadsheetApp.getActive();
+    const sheet = ss.getSheetByName(TODO_SHEET) || ss.insertSheet(TODO_SHEET);
+    sheet.clear();
+    sheet.getRange(1, 1, 1, TODO_HEADERS.length).setValues([TODO_HEADERS]).setFontWeight('bold').setBackground('#f1f3f4');
+    sheet.setFrozenRows(1);
+    if (rows.length) {
+      const values = rows.map(r => [r.pj, r.task, r.why, r.due, r.left === null ? '' : r.left,
+        r.url ? '=HYPERLINK("' + r.url.replace(/"/g, '""') + '","開く")' : '', r.state]);
+      sheet.getRange(2, 1, values.length, TODO_HEADERS.length).setValues(values);
+      const colors = rows.map(r => {
+        const c = r.left === null ? null : r.left <= 3 ? '#ffebe9' : r.left <= 7 ? '#fff8c5' : null;
+        return TODO_HEADERS.map(() => c);
+      });
+      sheet.getRange(2, 1, rows.length, TODO_HEADERS.length).setBackgrounds(colors);
+    }
+    sheet.setColumnWidth(2, 360);
+    sheet.setColumnWidth(3, 320);
+
+    const esc = s => { s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = ['pj,task,why,due,days_left,url,state']
+      .concat(rows.map(r => [r.pj, r.task, r.why, r.due, r.left === null ? '' : r.left, r.url, r.state].map(esc).join(',')))
+      .join('\n') + '\n';
+    const settingsDir = child_(root, 'settings', true);
+    const it = settingsDir.getFilesByName('todo.csv');
+    if (it.hasNext()) it.next().setContent(csv);
+    else settingsDir.createFile('todo.csv', csv, MimeType.CSV);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** dashboard の Web ページの URL をシートに知らせる（メニューから） */
+function showDashboardUrl() {
+  const url = ScriptApp.getService().getUrl();
+  SpreadsheetApp.getUi().alert(url ? 'dashboard: ' + url : 'まだ Web アプリとしてデプロイされていません（gas-deploy の手順4）');
+}
+
+function listProjects_(projectsDir) {
+  if (!projectsDir) return [];
+  const out = [];
+  const it = projectsDir.getFolders();
+  while (it.hasNext()) {
+    const f = it.next();
+    const name = f.getName();
+    if (name.charAt(0) === '_' || name.charAt(0) === '.') continue;
+    if (!f.getFilesByName('project.md').hasNext()) continue;
+    out.push(name);
+  }
+  return out.sort();
+}
+
+function readText_(folder, name) {
+  if (!folder) return '';
+  const it = folder.getFilesByName(name);
+  return it.hasNext() ? it.next().getBlob().getDataAsString('UTF-8') : '';
+}
+
+/** PJフォルダからの相対パスを Drive の URL に変える。見つからなければそのPJフォルダの URL */
+function resolveLink_(root, base, rel) {
+  if (!rel) return '';
+  if (/^https?:\/\//.test(rel)) return rel;
+  const path = normalizePath_(base, rel).split('/');
+  let folder = root;
+  for (let i = 0; i < path.length; i++) {
+    const name = path[i];
+    const last = i === path.length - 1;
+    if (last) {
+      const files = folder.getFilesByName(name);
+      if (files.hasNext()) return files.next().getUrl();
+    }
+    const sub = folder.getFoldersByName(name);
+    if (!sub.hasNext()) return folder.getUrl();
+    folder = sub.next();
+  }
+  return folder.getUrl();
+}
+
+function byDue_(a, b) {
+  const x = a.due || '9999-99-99', y = b.due || '9999-99-99';
+  return x < y ? -1 : x > y ? 1 : 0;
+}
