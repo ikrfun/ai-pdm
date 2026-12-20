@@ -7,9 +7,9 @@ description: 新しいプロジェクトを立ち上げるときに使う。対�
 ## 手順
 1. slug（英小文字・ハイフン）はエージェントが案を出し、人間がOKすれば決定。`projects/<slug>/` を作り、`templates/` から以下をコピーする:
    `project.md` ← templates/charter.md, `plan.md` ← templates/plan.md,
-   `registers/{risks,issues,decisions,stakeholders}.md` ← templates/ の同名ファイル、`meetings.md` ← templates/meetings.md。`features/` は空で作る（FEAT は feat-plan で作る）。`status/` と `retro/` は空で作る。
+   `registers/{risks,issues,decisions,stakeholders}.md` ← templates/ の同名ファイル、`meetings.md` ← templates/meetings.md。`features/` は空で作る（FEAT は feat-plan で作る）。`hypotheses.md` ← templates/hypotheses.md、`strategy/` ← templates/strategy/、`customers/interviews.md` ← templates/customers/interviews.md（`{{NAME}}` を埋める）。`status/` と `retro/` は空で作る。
 2. 憲章の章立て（目的 → メンバー → KPI → 定例会議 → repo）の順に、一度に1〜2問ずつ聞く:
-   1. **目的**: なぜやるのか / 終わったとき何が手に入るか / やらないことを最低2つ
+   1. **目的**: なぜやるのか / 誰のどんな課題か / 今の事業ステージ / やらないことを最低2つ
    2. **メンバー**: 誰が関わり、誰が最終決定者か。AIエージェントに任せる役割は何か。`settings/members.csv` にいない人はメンバー管理シートへの追加を人間に頼む
    3. **KPI**: 定量KPIと定性KPIをそれぞれ1〜3個。各KPIについて必ず
       - 測定環境（どこで・何のツールで・誰に聞いて測るか）
@@ -20,5 +20,6 @@ description: 新しいプロジェクトを立ち上げるときに使う。対�
    6. 期限・予算の上限と、いま一番心配なこと（→ 初期リスクとして risks.md へ）
 3. 答えを project.md に書く。答えが曖昧な項目は `（仮）` を付けて残し、先へ進む。
 4. 規模を判断してテーラリングを提案する（例: 個人・3か月以内なら plan.md は「マイルストーン・予算・上位リスク」だけでよい）。
-5. `settings/projects.csv` に1行追加する（slug, name, phase, pm, GitHub Project URL, repos（;区切り）, Meetフォルダ URL, drive_path）。
+5. 憲章を書いたら、続けて biz-canvas（リーンキャンバスと仮説台帳）を提案する。市場・競合は biz-market で、エージェントが調べて下書きする。
+5.5 `settings/projects.csv` に1行追加する（slug, name, phase, pm, GitHub Project URL, repos（;区切り）, Meetフォルダ URL, drive_path）。
 6. 最後に憲章の要約を見せ、人間の承認をもらったら decisions.md に「憲章承認」を記録し、局面を「計画」に進める。

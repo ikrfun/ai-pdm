@@ -16,9 +16,10 @@ FEAT は「1〜2週間のスプリントで、企画から設計・開発まで�
 2. `templates/feature/` を `projects/<slug>/features/FEAT_<番号>-<slug>/` にコピーし、`{{NO}}` `{{NAME}}` `{{SLUG}}` `{{OWNER}}` を埋める（feature.md, reviews.md, feedback.md, moc/）。
 3. 人間と決める（一度に1〜2問）:
    - 担当（`settings/members.csv` の id）と、スプリントの期間（1〜2週間。超えるなら FEAT を分ける提案）
+   - **どの仮説（H-xx）を確かめる・支えるための FEAT か**（ひもづかない FEAT は作らない。仮説がなければ biz-canvas で先に登録）
    - なぜ作るか・何ができるようになるか・やらないこと
    - 受け入れ条件（リリースしてよい条件。検証できる形で）
-   - コンセプトレビューに呼ぶ人（チーム／クライアント。stakeholders.md を参照）
+   - レビューに呼ぶクライアント（顧客）を**できるだけ多く**。コンセプト・デモの各段階で誰に見せるか（stakeholders.md・customers/interviews.md を参照）
 4. わからないことのうち着手前に答えが要るものは、調査Issue（type:research, タイムボックス付き）にする。
 5. GitHub: 親Issueを「[FEAT_<番号>] <名前>」にし、担当をアサイン、Status を「企画」に。本文に機能フォルダ（Drive）のパスを書く。
    ブランチ名は `feat/FEAT_<番号>-<slug>`（作るのは開発・デモに入るとき）。

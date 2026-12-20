@@ -1,0 +1,30 @@
+name: 検証（experiment）
+description: 仮説を確かめるための実験・インタビュー・クライアントレビュー
+title: "[H-xx] "
+labels: ["type:experiment"]
+body:
+  - type: input
+    id: hypothesis
+    attributes:
+      label: 仮説（hypotheses.md の ID と1文）
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: 方法
+      options: ["インタビュー", "クライアントレビュー", "LP・広告テスト", "手動で代行", "プロトタイプ", "事前予約・試用契約", "その他"]
+  - type: textarea
+    id: criteria
+    attributes:
+      label: 判定基準（実施前に数字で決める）
+    validations:
+      required: true
+  - type: input
+    id: timebox
+    attributes:
+      label: 期間（タイムボックス）
+  - type: textarea
+    id: result
+    attributes:
+      label: 結果と学び（実施後）

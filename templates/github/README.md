@@ -2,7 +2,7 @@
 
 1. `ISSUE_TEMPLATE/` を、そのPJのリポジトリの `.github/ISSUE_TEMPLATE/` にコピーする。
 2. ラベルを作る:
-   `gh label create type:feature --color 0E8A16` / `gh label create type:dev --color 1D76DB` / `gh label create type:research --color 5319E7`
+   `gh label create type:feature --color 0E8A16` / `gh label create type:experiment --color FBCA04` / `gh label create type:dev --color 1D76DB` / `gh label create type:research --color 5319E7`
 3. GitHub Project（Projects v2）を作り、フィールドを追加: Status（候補 / 企画 / コンセプト / 開発・デモ / 最終レビュー / リリース済み / 完了 / 見送り）, Priority（P0/P1/P2）, Iteration または Milestone, KPI（テキスト）。
 4. project.md の「置き場所」に Project とリポジトリのURLを書く。
 

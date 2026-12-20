@@ -9,3 +9,4 @@
 - 2026-12-20 v7: gas-deploy スキル追加（clasp でメンバー管理シートを作成・デプロイ。人の手順は API有効化・clasp login の許可・初回の権限許可だけ）。Apps Script はシートのあるフォルダを自動で使う。scripts/setup.sh 追加
 - 2026-12-20 v8: 機能（FEAT_xxx）単位の進め方を追加。FEATフォルダ（企画ペライチ・moc・レビュー記録・リリース後の意見）、feat-plan / feat-moc / feat-review / feat-release、評価軸＝リリースまでのレビュー回数と質。GitHub は親Issue＋ブランチ feat/FEAT_xxx-*＋Draft PR。起動時表示に進行中FEATを追加
 - 2026-12-20 v9: テンプレート化。ikrfun/ai-pdm（公開）を型の正本にし、PJごとの Drive ワークスペースへ scripts/startup.sh で展開（agent が起動して ws-init で聞き取り）、scripts/update.sh で型だけ更新。型の改善はテンプレートへの PR
+- 2026-12-20 v10: 新規事業に特化。事業ステージ（アイデア→課題の検証→解決策の検証→市場適合→拡大）、仮説台帳、事業戦略（リーンキャンバス・市場選定・競合分析・ポジショニングマップ・クロスSWOT・moat・グロース戦略）、顧客の声の索引。biz-canvas / biz-market / biz-strategy / biz-validate / biz-gate。FEATを仮説にひもづけ、クライアントレビューを最大化。type:experiment

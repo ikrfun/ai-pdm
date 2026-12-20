@@ -100,7 +100,19 @@ for dir in projects/*/; do
   fi
   high=$(grep -E '^\| *R-' "$dir/registers/risks.md" 2>/dev/null | grep '| *高 *|' | grep -vE 'クローズ|顕在化' | wc -l | tr -d ' ')
   open_issues=$(grep -E '^\| *I-' "$dir/registers/issues.md" 2>/dev/null | grep -vE '完了|クローズ' | wc -l | tr -d ' ')
-  echo "- ${slug}: 局面=${phase:-不明} / ${status_txt} / 高リスク ${high:-0}件 / 未解決課題 ${open_issues:-0}件"
+  stage="$(grep -m1 '事業ステージ:' "$dir/project.md" 2>/dev/null | sed 's/.*事業ステージ:[[:space:]]*//; s/[[:space:]]*<!--.*//')"
+  echo "- ${slug}: ステージ=${stage:-未設定} / 局面=${phase:-不明} / ${status_txt} / 高リスク ${high:-0}件 / 未解決課題 ${open_issues:-0}件"
+  if [ -f "$dir/hypotheses.md" ]; then
+    hrows="$(grep -E '^\| *H-' "$dir/hypotheses.md")"
+    h_all=$(printf '%s\n' "$hrows" | grep -c 'H-')
+    h_open=$(printf '%s\n' "$hrows" | grep -E '未検証|検証中' | grep -c 'H-')
+    h_fatal=$(printf '%s\n' "$hrows" | grep '致命的' | grep -E '未検証|検証中' | grep -c 'H-')
+    week_ago="$(date -v-7d +%Y-%m-%d 2>/dev/null || date -d '7 days ago' +%Y-%m-%d)"
+    reviews=0
+    [ -f "$dir/customers/interviews.md" ] && reviews=$(grep -E '^\| *[0-9]{4}-[0-9]{2}-[0-9]{2}' "$dir/customers/interviews.md" | awk -F'|' -v d="$week_ago" '{gsub(/ /,"",$2); if ($2>=d) n++} END{print n+0}')
+    warn=""; [ "$reviews" -eq 0 ] && warn=" ⚠ 直近7日のクライアントレビュー0件（エージェントへ: 今週見せられるものと相手を提案すること）"
+    echo "    仮説 ${h_all}件（未確定 ${h_open} / うち致命的 ${h_fatal}）/ 直近7日のクライアントレビュー・インタビュー ${reviews}件${warn}"
+  fi
   # 進行中の FEAT
   for ff in "$dir"features/FEAT_*/feature.md; do
     [ -f "$ff" ] || continue
