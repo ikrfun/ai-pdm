@@ -1,8 +1,8 @@
 # EXP_xxx <名前> — 設計（実行前に書き、実行後は書き換えない）
 
-- 状態: 設計中   <!-- 設計中 / 実行中 / 完了 / 中止 -->
+- 状態: 設計中
 - 担当:
-- 仮説: RH-xx（questions.md）   <!-- 仮説なしの下調べなら「探索」と書く -->
+- 仮説: RH-xx（questions.md）
 - Issue: （type:experiment）
 - タイムボックス: YYYY-MM-DD 〜 YYYY-MM-DD
 

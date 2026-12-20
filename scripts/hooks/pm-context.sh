@@ -149,7 +149,7 @@ for dir in projects/*/; do
     fi
     chk=""
     case "$fst" in 清書*|最終レビュー*|開発*)
-      miss=$(sed -n '/^### 開発前チェック/,/^##/p' "$ff" | grep -c '^- \[ \]')
+      miss=$(sed -n '/^### 開発前チェック/,/^##/p' "$ff" | grep -cE '^- \\?\[ \\?\]')
       [ "$miss" -gt 0 ] && chk=" / ⚠ 開発前チェックが${miss}件未了のまま開発中（エージェントへ: pm-check で行動例つきで知らせる）" ;;
     esac
     echo "    - ${fname}: ${fst} / 担当 ${fown:-未定}${late} / レビュー ${frev:-0}${chk}"
