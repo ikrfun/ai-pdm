@@ -68,6 +68,7 @@
 | 「コンセプト見せたい」、FEAT の企画ができた | feat-moc | `FEAT_xxx-*/moc/`, `reviews.md` |
 | 「デモしたい」「レビューもらった」「リリースしていい？」 | feat-review | `reviews.md`, 子Issue, PR |
 | 「リリースする」、リリース後の意見・不具合 | feat-release | `feature.md`, `feedback.md` |
+| 記録を変えたあと、週次、「dashboard 直して」「todo に足して」「これ終わった」 | pm-dashboard | `projects/<slug>/dashboard.md`（dashboard と todo の元データ） |
 | 「何すればいい？」「迷ってる」 | pm-coach | — |
 | 「メンバー管理シートを用意して」、メンバー追加が反映されない | gas-deploy | `tools/apps-script/`（clasp） |
 
@@ -101,6 +102,7 @@
 - 必ず `templates/` のひな形に沿って書く。人間が自由な形で言ったことも、ひな形に整形してから記録する。
 - 既存の決定ログ・ステータス記録は**書き換えない**。訂正は新しい行で追記する。
 - 推測で埋めた項目には `（仮）` を付け、あとで人間に確認する。
+- **IDだけで書かない。** 人に見せる文（返事・dashboard・todo・要約・Issue のタイトル）では、「H-01」「FEAT_001」「R-04」などを単独で使わず、中身がわかる名前を先に書いてIDを括弧で添えるか、リンクにする（例: 「現在地がわかりにくい（H-01）」）。今日参加した人が読んでもわかることが基準。
 
 ## 8. ハーネス（型そのもの）は触らない
 - 対象: `AGENTS.md` `CLAUDE.md` `.agents/` `.claude/` `.kiro/` `templates/` `scripts/` `docs/` `harness/` `tools/` `members/_template/` `settings/members.csv`。
