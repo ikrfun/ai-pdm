@@ -91,6 +91,7 @@ function parseRubric_(text) {
   const guards = stripComments_(s['絶対に守ること（ガードレール。採点の前に満たすこと）'] || [])
     .map(l => (l.match(/^\s*-\s+(.+?)\s*$/) || [])[1]).filter(Boolean);
   return {
+    version: ((String(text || '').match(/^-\s*版\s*[:：]\s*(v[\d.]+)/m) || [])[1] || ''),
     guards: guards,
     scorers: tableRows_(s['スコアラー']).filter(r => r[0]).map(r => ({ name: r[0], what: r[1] || '', method: r[2] || '', scale: r[3] || '', pass: r[4] || '', weight: r[5] || '' }))
   };
@@ -102,6 +103,58 @@ function parseProposals_(text) {
   return tableRows_(head.split(/\r?\n/)).filter(r => r[0]).map(r => ({
     name: r[0], aim: r[1] || '', score: parseFloat(r[2]) || 0, why: r[3] || '', ask: r[4] || '', state: r[5] || '', date: r[6] || '', link: r[7] || ''
   }));
+}
+
+/** 毎日の指標（シート「指標の推移」と settings/metrics.csv の列）。key は csv、label はシートの見出し */
+const METRICS_ = [
+  { key: 'rubric_version', label: 'ルーブリック版' },
+  { key: 'proposals_open', label: '施策（提案中）' },
+  { key: 'proposals_adopted', label: '施策（採用後）' },
+  { key: 'features_released', label: '機能（リリース済み）' },
+  { key: 'reviews', label: 'レビュー回数' },
+  { key: 'feedback', label: 'リリース後の意見' },
+  { key: 'intake_open', label: '受付（未対応）' },
+  { key: 'intake_total', label: '受付（全件）' },
+  { key: 'hypotheses_decided', label: '仮説（判定済み）' },
+  { key: 'hypotheses_total', label: '仮説（全件）' },
+  { key: 'experiments_done', label: '実験（完了）' },
+  { key: 'todo_open', label: 'todo（未完了）' },
+  { key: 'todo_overdue', label: 'todo（期限切れ）' }
+];
+
+/**
+ * 記録から指標を数える（AI の判断を入れない。scripts/metrics.sh と同じ規則）。
+ * d = {rubric, proposals, feats: [{state, reviews, feedback}], intake, hyps: [状態], experiments: [状態], todo: [{left}]}
+ */
+function countMetrics_(d) {
+  const n = (a, f) => (a || []).filter(f).length;
+  const adopted = ['採用', '実施中', '結果確認', '完了'];
+  const v = {
+    rubric_version: (d.rubric || {}).version || '',
+    proposals_open: n(d.proposals, p => p.state === '提案'),
+    proposals_adopted: n(d.proposals, p => adopted.indexOf(p.state) >= 0),
+    features_released: n(d.feats, f => f.state === 'リリース済み' || f.state === '完了'),
+    reviews: (d.feats || []).reduce((s, f) => s + (f.reviews || 0), 0),
+    feedback: (d.feats || []).reduce((s, f) => s + (f.feedback || 0), 0),
+    intake_open: n(d.intake, x => x.verdict === '未対応' || x.verdict === ''),
+    intake_total: (d.intake || []).length,
+    hypotheses_decided: n(d.hyps, s => s === '支持' || s === '棄却'),
+    hypotheses_total: (d.hyps || []).length,
+    experiments_done: n(d.experiments, s => s === '完了'),
+    todo_open: (d.todo || []).length,
+    todo_overdue: n(d.todo, t => t.left !== null && t.left !== undefined && t.left < 0)
+  };
+  return METRICS_.map(m => v[m.key]);
+}
+
+/** settings/metrics.csv に1日1PJ1行で入れる（同じ日・同じPJの行は置き換える）。日付・PJ順に並べた csv を返す */
+function upsertMetricsCsv_(csv, date, pj, values) {
+  const head = ['date', 'pj'].concat(METRICS_.map(m => m.key)).join(',');
+  const esc = s => { s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = String(csv || '').split(/\r?\n/).slice(1).filter(l => l.trim() && l.indexOf(date + ',' + pj + ',') !== 0);
+  rows.push([date, pj].concat(values).map(esc).join(','));
+  rows.sort();
+  return head + '\n' + rows.join('\n') + '\n';
 }
 
 /** project.md から種類と現在のステージを読む */
@@ -276,5 +329,5 @@ function normalizePath_(base, rel) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { setMemberTodo_, docsClean_, tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
+  module.exports = { setMemberTodo_, docsClean_, tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, countMetrics_, upsertMetricsCsv_, METRICS_, daysLeft_, normalizePath_, STAGES_ };
 }

@@ -80,7 +80,7 @@ scripts/hooks/               pm-context.sh（起動時に現在地・todo・FEAT
                              log-reminder.sh（作業ログの書き忘れを知らせる）
 templates/                   憲章・計画・todo・受付リスト・ユーザーストーリー・FEAT・評価軸・施策 など
 docs/                        新規事業・研究・PMBOK8 の要約・情報の置き場所
-tools/apps-script/           メンバー管理シート・dashboard・todo／受付リスト／仮説台帳／レビュー記録のシート（Apps Script）
+tools/apps-script/           メンバー管理シート・dashboard・todo／受付リスト／仮説台帳／レビュー記録／指標の推移のシート（Apps Script）
 projects/_example/           サンプルのPJ
 
 （ワークスペースに展開すると、ここに PJ の記録ができる）
@@ -89,7 +89,7 @@ projects/<slug>/dashboard.md      dashboard の元データ
 projects/<slug>/todo.md           タスクと割り振り（管理者だけが書く）
 projects/<slug>/intake.md         受付リスト（クライアントから聞いたこと）
 projects/<slug>/user-stories.md   ユースケース・ユーザーストーリー
-projects/<slug>/rubric.md         評価軸 / proposals.md 施策の一覧
+projects/<slug>/rubric.md         評価軸 / proposals.md 施策の一覧 / metrics.md 人が入れる数字
 projects/<slug>/hypotheses.md     仮説台帳 / strategy/ 事業戦略 / customers/ 顧客の声
 projects/<slug>/research/         （研究PJ）研究課題・ベースライン・実験・文献
 projects/<slug>/features/FEAT_xxx-<名前>/  機能ごとのフォルダ（企画・開発前チェック・moc・レビュー・リリース後の意見）

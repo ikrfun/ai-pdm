@@ -63,8 +63,10 @@ function syncTodo() {
     const projectsDir = child_(root, 'projects', false);
     const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
     const rows = [];
+    const bySlug = {};
     listProjects_(projectsDir).forEach(slug => {
-      collectTodo_(root, slug, today).forEach(t => { t.pj = slug; rows.push(t); });
+      bySlug[slug] = collectTodo_(root, slug, today);
+      bySlug[slug].forEach(t => { t.pj = slug; rows.push(t); });
     });
 
     const ss = SpreadsheetApp.getActive();
@@ -102,6 +104,7 @@ function syncTodo() {
     else settingsDir.createFile('todo.csv', csv, MimeType.CSV);
     syncIntake_(root, projectsDir, ss);
     syncLedgers_(root, projectsDir, ss);
+    syncMetrics_(root, projectsDir, ss, today, bySlug);
   } finally {
     lock.releaseLock();
   }
@@ -204,6 +207,61 @@ function syncLedgers_(root, projectsDir, ss) {
   });
   writeTab_(ss, '仮説台帳', hyp);
   writeTab_(ss, 'レビュー記録', rev);
+}
+
+/**
+ * 指標を記録から数え、settings/metrics.csv に1日1行ためて「指標の推移」タブに写す（AI の判断を入れない）。
+ * 人が入れる数字（projects/<slug>/metrics.md）は「指標（人が入れる）」タブに写す
+ */
+function syncMetrics_(root, projectsDir, ss, today, todoBySlug) {
+  const settingsDir = child_(root, 'settings', true);
+  let csv = readText_(settingsDir, 'metrics.csv');
+  const manual = { headers: [], rows: [] };
+  const states = (text, head) => {
+    const t = tableByHead_(text, head);
+    const k = t.headers.indexOf('状態');
+    return k < 0 ? [] : t.rows.map(r => r[k]);
+  };
+  listProjects_(projectsDir).forEach(slug => {
+    const pjDir = child_(projectsDir, slug, false);
+    const feats = [];
+    const fdir = child_(pjDir, 'features', false);
+    if (fdir) {
+      const it = fdir.getFolders();
+      while (it.hasNext()) {
+        const f = it.next();
+        feats.push({
+          state: parseFeature_(readText_(f, 'feature.md')).state,
+          reviews: tableByHead_(readText_(f, 'reviews.md'), '回').rows.length,
+          feedback: tableByHead_(readText_(f, 'feedback.md'), '日付').rows.length
+        });
+      }
+    }
+    const values = countMetrics_({
+      rubric: parseRubric_(readText_(pjDir, 'rubric.md')),
+      proposals: parseProposals_(readText_(pjDir, 'proposals.md')),
+      feats: feats,
+      intake: parseIntake_(readText_(pjDir, 'intake.md')),
+      hyps: states(readText_(pjDir, 'hypotheses.md'), 'ID'),
+      experiments: states(readText_(child_(pjDir, 'research', false), 'experiments.md'), 'ID'),
+      todo: (todoBySlug[slug] || []).filter(t => t.state !== '完了' && t.state !== '見送り')
+    });
+    csv = upsertMetricsCsv_(csv, today, slug, values);
+    const m = tableByHead_(readText_(pjDir, 'metrics.md'), '日付');
+    if (m.headers.length) {
+      manual.headers = ['PJ'].concat(m.headers);
+      m.rows.forEach(r => manual.rows.push([slug].concat(r)));
+    }
+  });
+  const it = settingsDir.getFilesByName('metrics.csv');
+  if (it.hasNext()) it.next().setContent(csv);
+  else settingsDir.createFile('metrics.csv', csv, MimeType.CSV);
+  const lines = csv.trim().split('\n').slice(1);
+  writeTab_(ss, '指標の推移', {
+    headers: ['日付', 'PJ'].concat(METRICS_.map(x => x.label)),
+    rows: lines.map(l => l.split(',').map(c => c.replace(/^"|"$/g, '')))
+  });
+  writeTab_(ss, '指標（人が入れる）', manual);
 }
 
 function linkCells_(root, base, headers, row) {
