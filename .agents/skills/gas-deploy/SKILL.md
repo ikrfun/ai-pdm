@@ -15,7 +15,7 @@ description: メンバー管理シート（Google スプレッドシート＋App
 ## 1. 人にしかできない準備（必要なときだけ、コピペで済む形で頼む）
 - **Apps Script API の有効化**: 「https://script.google.com/home/usersettings を開き、Google Apps Script API をオンにしてください」
   （`clasp push` が "User has not enabled the Apps Script API" で失敗したときに頼む）
-- **ログイン**: エージェントが `clasp login` を実行 → 「ブラウザが開くので、Drive のアカウント（ai-pdm フォルダの持ち主）を選んで許可してください」
+- **ログイン**: エージェントが `clasp login` を実行 → 「ブラウザが開くので、Drive のアカウント（ai-pdm フォルダの持ち主）を選び、権限の一覧で**『すべて選択』にチェックしてから**『続行』を押してください」（チェックしないとメールとプロフィールしか許可されず、シート作成が権限不足で止まる）
   ブラウザが開けない環境では `clasp login --no-localhost` を使い、表示されたURLを人間に渡す。
 - 認証情報は `~/.clasprc.json`（各PCのホーム）に保存される。Drive や projects/ にコピーしない。
 
@@ -23,7 +23,7 @@ description: メンバー管理シート（Google スプレッドシート＋App
 1. 作業ディレクトリは `$PM_ROOT/tools/apps-script`。
 2. シートと紐づいたスクリプトを作る:
    `clasp create-script --type sheets --title "pm-harness メンバー" --rootDir .`
-   - `create-script` が `appsscript.json` を既定の内容で上書きすることがあるが、動作には影響しない（日付は Asia/Tokyo 固定で書いている）。
+   - `create-script` は `appsscript.json` を既定の内容（webapp の設定なし・別のタイムゾーン）で**上書きする**。保護フォルダなので、作成の前に `cp appsscript.json /tmp/appsscript.json.keep` で控え、作成後に `cat /tmp/appsscript.json.keep > appsscript.json` で戻してから push する（フックで止まる場合は `.harness-unlock` を頼むか、`scripts/update.sh` で戻す）。
    - 生成された `.clasp.json` の `parentId`（シートID）を読む。なければ出力のURLから取る。
 3. シートはマイドライブ直下に作られるので、pm-harness フォルダへ移す:
    - マウントされた Drive で `"<マイドライブ>/pm-harness メンバー.gsheet"` を `$PM_ROOT/` へ `mv`（マイドライブのパスは `members/<id>/machines/<PC名>.md` を参照）。
