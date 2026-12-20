@@ -13,7 +13,8 @@ fi
 [ -n "$slug" ] || { echo "使い方: $0 [slug] [id]" >&2; exit 1; }
 PJ="$ROOT/projects/$slug"
 trim='{for(i=1;i<=NF;i++) gsub(/^ +| +$/,"",$i)}'
-section() { sed -n "/^## $2/,/^## /p" "$1" 2>/dev/null | grep -E '^\| ' | sed -n '2,$p'; }
+# Google ドキュメントで編集されると記号の前に \ が付く（T\-001、FEAT\_001 など）ので外してから読む
+section() { sed -e 's/&nbsp;/ /g' -e 's/\\\([][`*_{}()#+.!:<>~-]\)/\1/g' "$1" 2>/dev/null | sed -n "/^## $2/,/^## /p" | grep -E '^\| ' | grep -vE '^\| *:?-{3,}' | sed -n '2,$p'; }
 
 states() {  # id<TAB>ID<TAB>状態
   for f in "$ROOT"/members/*/todo.md; do

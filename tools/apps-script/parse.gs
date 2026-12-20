@@ -19,6 +19,19 @@ const STAGE_EXIT_ = {
   'まとめ・終了': '結論・限界・次の研究をまとめる'
 };
 
+/**
+ * Google ドキュメントで編集された md を元の書き方に戻す（決定ログ D-25 の調査で確認）。
+ * Docs は保存時に、記号の前に \ を足す（1\. FEAT\_001 \* \[ など）、行末に空白2つ、&nbsp;、
+ * 表の区切りを :---- 、URL を [https\://…](…) にする。表の中の \| はそのまま残す
+ */
+function docsClean_(text) {
+  return String(text || '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\[(https?)\\:\/\/[^\]]*\]\((https?:\/\/[^)]*)\)/g, '$2')
+    .replace(/\\([\\`*_{}\[\]()#+\-.!:<>~])/g, '$1')
+    .replace(/[ \t]+$/gm, '');
+}
+
 function splitSections_(text) {
   const out = {};
   let cur = null;
@@ -227,5 +240,5 @@ function normalizePath_(base, rel) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
+  module.exports = { docsClean_, tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
 }

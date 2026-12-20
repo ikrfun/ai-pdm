@@ -241,7 +241,7 @@ function listProjects_(projectsDir) {
 function readText_(folder, name) {
   if (!folder) return '';
   const it = folder.getFilesByName(name);
-  return it.hasNext() ? it.next().getBlob().getDataAsString('UTF-8') : '';
+  return it.hasNext() ? docsClean_(it.next().getBlob().getDataAsString('UTF-8')) : '';  // Docs で編集された書き方を戻す
 }
 
 /** PJフォルダからの相対パスを Drive の URL に変える。見つからなければそのPJフォルダの URL */
