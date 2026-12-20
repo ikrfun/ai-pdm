@@ -5,7 +5,9 @@
 #   完了・見送りは出さない。期限 → 担当 → ID の順。
 # 使い方: scripts/todo.sh [slug] [担当のid]（slug を省くとワークスペースのPJ）
 #   出力: 期限<TAB>担当<TAB>ID<TAB>タイトル<TAB>状態
-ROOT="${PM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+# 旧名（PM_MEMBER など）からの移行: 新しい名前が無ければ古い名前を使う
+AIPDM_MEMBER="${AIPDM_MEMBER:-${PM_MEMBER:-}}"; AIPDM_MACHINE="${AIPDM_MACHINE:-${PM_MACHINE:-}}"; AIPDM_ROOT="${AIPDM_ROOT:-${PM_ROOT:-}}"
+ROOT="${AIPDM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 slug="${1:-}"; who="${2:-}"
 if [ -z "$slug" ]; then
   for d in "$ROOT"/projects/*/; do n="$(basename "$d")"; case "$n" in _*|.*) continue;; esac; [ -f "$d/project.md" ] && { slug="$n"; break; }; done
@@ -13,7 +15,8 @@ fi
 [ -n "$slug" ] || { echo "使い方: $0 [slug] [id]" >&2; exit 1; }
 PJ="$ROOT/projects/$slug"
 trim='{for(i=1;i<=NF;i++) gsub(/^ +| +$/,"",$i)}'
-section() { sed -n "/^## $2/,/^## /p" "$1" 2>/dev/null | grep -E '^\| ' | sed -n '2,$p'; }
+# Google ドキュメントで編集されると記号の前に \ が付く（T\-001、FEAT\_001 など）ので外してから読む
+section() { sed -e 's/&nbsp;/ /g' -e 's/\\\([][`*_{}()#+.!:<>~-]\)/\1/g' "$1" 2>/dev/null | sed -n "/^## $2/,/^## /p" | grep -E '^\| ' | grep -vE '^\| *:?-{3,}' | sed -n '2,$p'; }
 
 states() {  # id<TAB>ID<TAB>状態
   for f in "$ROOT"/members/*/todo.md; do

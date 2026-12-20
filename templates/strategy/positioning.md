@@ -7,16 +7,4 @@
 |---|---|---|---|
 | 自社（狙う位置） |  |  |  |
 
-```mermaid
-quadrantChart
-    title ポジショニングマップ
-    x-axis "<軸A 低>" --> "<軸A 高>"
-    y-axis "<軸B 低>" --> "<軸B 高>"
-    quadrant-1 "狙う領域"
-    quadrant-2 ""
-    quadrant-3 ""
-    quadrant-4 ""
-    "自社": [0.8, 0.8]
-```
-
 ## 空いている位置と、そこに顧客がいる根拠

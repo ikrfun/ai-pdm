@@ -11,10 +11,9 @@ description: 新しいワークスペース（ai-pdm テンプレートから作
 - 1ワークスペース＝1PJ（決定ログ D-17）。別のPJをやりたいと言われたら、このワークスペースに足さず、`scripts/startup.sh` で新しいワークスペースを作るよう案内する。
 - `templates/workspace.md` を `settings/workspace.md` にコピーして埋める。
 
-## 2. 作業者とこのPCを決める（pm-now の手順）
+## 2. 作業者とこのPCを決める（ai-pdm-setup の手順）
 - 人間の id を聞く（他のワークスペースと同じ id を使う）。`members/<id>/` がなければ `members/_template/` から作る。
-- `~/.zshrc` に `PM_MEMBER` `PM_MACHINE` `PM_ROOT` が無ければ、追記してよいか聞いて追記する。
-- `members/<id>/machines/<PC名>.md` を、環境を調べて作る。
+- このPCの環境変数（`AIPDM_MEMBER` `AIPDM_MACHINE` `AIPDM_ROOT`）と `members/<id>/machines/<PC名>.md` は、ai-pdm-setup の手順で整える（macOS・Windows 両方）。
 
 ## 3. このワークスペースのPJを立ち上げる
 - pm-start の手順で、目的 → メンバー → KPI → 定例会議 → 置き場所 を聞き、`projects/<slug>/` と `settings/projects.csv` を作る。

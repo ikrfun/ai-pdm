@@ -29,15 +29,21 @@
 
 ## はじめかた（人間がやること）
 
+**コマンドは打ちません。** PCに慣れていなくても、エンジニアでなくても、AIエージェントがあれば使えます。人がやるのは、エージェントに話しかけることと、ログイン・許可のボタンを押すことだけです。
+
+**用意するもの**
+- AIエージェント（例: Claude のデスクトップアプリの Claude Code。Codex・Kiro でもよい）
+- パソコン版 Google ドライブ（Mac・Windows どちらでも）
+
 **新しいPJを始めるとき**
-1. Google Drive に空のフォルダを作る（例: `my-app-ai-pdm`）。
-2. ターミナルでそのフォルダに移動し、次の2行を貼る:
-   ```
-   gh repo clone ikrfun/ai-pdm "$HOME/.cache/ai-pdm-template" -- --depth 1 2>/dev/null || git -C "$HOME/.cache/ai-pdm-template" pull --ff-only
-   bash "$HOME/.cache/ai-pdm-template/scripts/startup.sh" "$PWD"
-   ```
-3. エージェントが起動して、PJ名・種類・目的・メンバー・KPI などを質問してくるので答える。
-   環境変数の設定、GitHub やメンバー管理シートの準備は、エージェントが確認をとってから代わりにやります。人に頼まれるのは、ログインと許可のボタンだけです。
+1. Google ドライブに空のフォルダを作る（例: `my-app-ai-pdm`）。
+2. エージェントで、そのフォルダを開く。
+3. こう話しかける: **「https://github.com/ikrfun/ai-pdm を使って、このフォルダで新しいPJを始めたい」**
+4. エージェントが、型の取り込み・このPCの初期設定・PJ名や目的の聞き取りを順に進めます。聞かれたことに答え、許可を求められたら押すだけです。
+
+**すでにあるワークスペースに参加するとき**
+- エージェントでワークスペースのフォルダを開き、「使い始めたい」と話しかける。このPCの初期設定がまだなら、エージェントが気づいて進めます。
+- Windows の人は [Windows で使う](docs/setup-windows.md) も見てください（エージェントが代わりに入れるものの説明です）。
 
 **ふだん**
 - 思ったことを、そのまま話す。「今日やることは？」「クライアントに見せたら〜と言われた」「これ終わった」「〇〇さんに振って」「この機能を作りたい」「質問攻めにして」「定例のメモ渡すね」「やっぱり〜はやめる」など。
@@ -46,10 +52,18 @@
 
 **たまに**
 - エージェントが型の修正を提案してきたら、OKするか決める（このリポジトリへの PR になります）。
-- 型を最新にする: `git -C "$HOME/.cache/ai-pdm-template" pull --ff-only` のあと、ワークスペースで `bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "$PWD"`。PJの記録・個人領域・設定は上書きされません。
+- 「型を最新にして」と話しかける。PJの記録・個人領域・設定は上書きされません。
 
 ---
 以下は、エージェントと、型を直す人のための資料です。
+
+## エージェントへ: このリポジトリの URL を渡されて「始めたい」と言われたら
+人にはコマンドを打たせない。以下を自分で実行し、人には許可とログインだけを頼む（OS は `uname -s`: `Darwin`＝macOS、`MINGW*` `MSYS*`＝Windows の Git Bash）。
+1. git が無ければ、了承を得て入れる（macOS: `xcode-select --install`、Windows: `winget install --id Git.Git -e`）。gh は無くてよい（公開リポジトリなので git だけで取れる）。
+2. テンプレートを取る: `git clone --depth 1 https://github.com/ikrfun/ai-pdm.git "$HOME/.cache/ai-pdm-template"`（あれば `git -C "$HOME/.cache/ai-pdm-template" pull --ff-only`）。
+3. 開いているフォルダ（Google ドライブの中の空のフォルダ）に展開する: `bash "$HOME/.cache/ai-pdm-template/scripts/startup.sh" --no-launch "<このフォルダ>"`。
+4. 展開したフォルダの `AGENTS.md` を読み、`scripts/hooks/pm-context.sh` を実行して、出てきた順に進める（このPCの初期設定は ai-pdm-setup、ワークスペースとPJは ws-init）。
+- 「型を最新にして」と言われたら: 2 の pull のあと `bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "<ワークスペース>"`。
 
 ## 構成
 ```
@@ -57,6 +71,8 @@ AGENTS.md                    全エージェント共通のルール（最初に
 CLAUDE.md / .kiro/steering/  Claude Code / Kiro 用。AGENTS.md を読み込む
 .agents/skills/              スキルの正本（.claude/skills/ へは scripts/sync-skills.sh でコピー）
 scripts/startup.sh           新しいワークスペースを立ち上げる
+scripts/setup.sh             このPCで使う準備（Claude Code のフックとスキル）
+scripts/setup-check.sh       このPCの初期設定の済み・未済（起動時フックが呼び、未済なら ai-pdm-setup）
 scripts/update.sh            型だけを最新にする
 scripts/todo.sh              全体の todo を表示（todo.md＋各メンバーの todo＋受付リスト）
 scripts/hooks/               pm-context.sh（起動時に現在地・todo・FEAT・受付を表示）
@@ -64,7 +80,7 @@ scripts/hooks/               pm-context.sh（起動時に現在地・todo・FEAT
                              log-reminder.sh（作業ログの書き忘れを知らせる）
 templates/                   憲章・計画・todo・受付リスト・ユーザーストーリー・FEAT・評価軸・施策 など
 docs/                        新規事業・研究・PMBOK8 の要約・情報の置き場所
-tools/apps-script/           メンバー管理シート・dashboard・todo／受付リストのシート（Apps Script）
+tools/apps-script/           メンバー管理シート・dashboard・todo／受付リスト／仮説台帳／レビュー記録のシート（Apps Script）
 projects/_example/           サンプルのPJ
 
 （ワークスペースに展開すると、ここに PJ の記録ができる）

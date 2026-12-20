@@ -13,7 +13,7 @@ todo は**人がやること・決めることだけ**のリスト（エージ�
 | `members/<id>/todo.md` | 本人だけ | 割り振られたタスクの状態・着手日・備考／自分で足したタスク |
 | 全体の todo（dashboard・スプレッドシート・`settings/todo.csv`） | 自動 | 上の2つを ID でつなぎ、受付リストの未対応を機能の担当者の「受付 n件を判定する」として足したもの。`scripts/todo.sh` で同じものが見られる |
 
-作業者は `PM_MEMBER`。フック（harness-guard）が、管理者以外の `todo.md` への書き込みと、他人の `members/` への書き込みを止める。
+作業者は `AIPDM_MEMBER`。フック（harness-guard）が、管理者以外の `todo.md` への書き込みと、他人の `members/` への書き込みを止める。
 
 ## 場面ごとの動き
 - **管理者が「〜を todo に」「〇〇さんに振って」**: `projects/<slug>/todo.md` に行を足す。ID は `T-001` から通し番号（最大＋1）。担当は members/ の id。期限が決まっていなければ聞かずに空欄にし、報告で「期限は未定」と言う。

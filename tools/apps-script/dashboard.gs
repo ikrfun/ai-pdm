@@ -91,6 +91,7 @@ function syncTodo() {
     if (it.hasNext()) it.next().setContent(csv);
     else settingsDir.createFile('todo.csv', csv, MimeType.CSV);
     syncIntake_(root, projectsDir, ss);
+    syncLedgers_(root, projectsDir, ss);
   } finally {
     lock.releaseLock();
   }
@@ -162,6 +163,61 @@ function syncIntake_(root, projectsDir, ss) {
   [6, 7, 8].forEach(c => sheet.setColumnWidth(c, 260));
 }
 
+/**
+ * 列の多い記録（仮説台帳・レビュー記録）をシートのタブに写す。正本は md、人はシートのフィルタで読む（決定ログ D-25）。
+ * 列は md の見出しをそのまま使う。リンクの列（見出しに「リンク」）は「開く」にする
+ */
+function syncLedgers_(root, projectsDir, ss) {
+  const hyp = { headers: [], rows: [] };
+  const rev = { headers: [], rows: [] };
+  listProjects_(projectsDir).forEach(slug => {
+    const pjDir = child_(projectsDir, slug, false);
+    const base = 'projects/' + slug;
+    const h = tableByHead_(readText_(pjDir, 'hypotheses.md'), 'ID');
+    if (h.headers.length) {
+      hyp.headers = ['PJ'].concat(h.headers);
+      h.rows.forEach(r => hyp.rows.push([slug].concat(linkCells_(root, base, h.headers, r))));
+    }
+    const fdir = child_(pjDir, 'features', false);
+    if (!fdir) return;
+    const it = fdir.getFolders();
+    while (it.hasNext()) {
+      const f = it.next();
+      const feat = parseFeature_(readText_(f, 'feature.md'));
+      const t = tableByHead_(readText_(f, 'reviews.md'), '回');
+      if (!t.headers.length) continue;
+      rev.headers = ['PJ', '機能'].concat(t.headers);
+      const name = feat.id ? (feat.name ? feat.name + '（' + feat.id + '）' : feat.id) : f.getName();
+      t.rows.forEach(r => rev.rows.push([slug, name].concat(linkCells_(root, base + '/features/' + f.getName(), t.headers, r))));
+    }
+  });
+  writeTab_(ss, '仮説台帳', hyp);
+  writeTab_(ss, 'レビュー記録', rev);
+}
+
+function linkCells_(root, base, headers, row) {
+  return row.map((c, k) => {
+    if (!c || !/リンク/.test(headers[k])) return c;
+    const m = c.match(/\[([^\]]*)\]\(([^)]+)\)/);
+    const target = m ? m[2] : c;
+    if (!/^https?:\/\//.test(target) && !/^[\w.\-\/]+\.(md|html|csv)$/.test(target)) return c;  // 「会話 2026-12-19」などはそのまま
+    const url = resolveLink_(root, base, target);
+    return url ? '=HYPERLINK("' + url.replace(/"/g, '""') + '","' + (m ? m[1] : '開く').replace(/"/g, '""') + '")' : c;
+  });
+}
+
+function writeTab_(ss, name, t) {
+  if (!t.headers.length) return;
+  const sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sheet.getFilter()) sheet.getFilter().remove();
+  sheet.clear();
+  const n = t.headers.length;
+  sheet.getRange(1, 1, 1, n).setValues([t.headers]).setFontWeight('bold').setBackground('#f1f3f4').setWrap(true);
+  sheet.setFrozenRows(1);
+  if (t.rows.length) sheet.getRange(2, 1, t.rows.length, n).setValues(t.rows).setWrap(true).setVerticalAlignment('top');
+  sheet.getRange(1, 1, Math.max(t.rows.length, 1) + 1, n).createFilter();
+}
+
 /** dashboard の Web ページの URL をシートに知らせる（メニューから） */
 function showDashboardUrl() {
   const url = ScriptApp.getService().getUrl();
@@ -185,7 +241,7 @@ function listProjects_(projectsDir) {
 function readText_(folder, name) {
   if (!folder) return '';
   const it = folder.getFilesByName(name);
-  return it.hasNext() ? it.next().getBlob().getDataAsString('UTF-8') : '';
+  return it.hasNext() ? docsClean_(it.next().getBlob().getDataAsString('UTF-8')) : '';  // Docs で編集された書き方を戻す
 }
 
 /** PJフォルダからの相対パスを Drive の URL に変える。見つからなければそのPJフォルダの URL */
