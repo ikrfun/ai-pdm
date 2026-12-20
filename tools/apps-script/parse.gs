@@ -72,6 +72,25 @@ function parseDashboard_(text) {
   };
 }
 
+/** rubric.md（評価軸・スコアラー）を解析する */
+function parseRubric_(text) {
+  const s = splitSections_(text);
+  const guards = stripComments_(s['絶対に守ること（ガードレール。採点の前に満たすこと）'] || [])
+    .map(l => (l.match(/^\s*-\s+(.+?)\s*$/) || [])[1]).filter(Boolean);
+  return {
+    guards: guards,
+    scorers: tableRows_(s['スコアラー']).filter(r => r[0]).map(r => ({ name: r[0], what: r[1] || '', method: r[2] || '', scale: r[3] || '', pass: r[4] || '', weight: r[5] || '' }))
+  };
+}
+
+/** proposals.md（施策の一覧）を解析する。最初の表だけを読む */
+function parseProposals_(text) {
+  const head = String(text || '').split(/^##\s/m)[0];
+  return tableRows_(head.split(/\r?\n/)).filter(r => r[0]).map(r => ({
+    name: r[0], aim: r[1] || '', score: parseFloat(r[2]) || 0, why: r[3] || '', ask: r[4] || '', state: r[5] || '', date: r[6] || '', link: r[7] || ''
+  }));
+}
+
 /** project.md から種類と現在のステージを読む */
 function parseProject_(text) {
   text = String(text || '');
@@ -109,5 +128,5 @@ function normalizePath_(base, rel) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { parseDashboard_, parseProject_, daysLeft_, normalizePath_, STAGES_ };
+  module.exports = { parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
 }

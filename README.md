@@ -51,6 +51,9 @@ templates/                憲章・計画・週次・リスク・課題・決定
 projects/<slug>/          PJごとのフォルダ（_example を参照）
 projects/<slug>/strategy/  リーンキャンバス・市場・競合・ポジショニング・SWOT・moat・グロース
 projects/<slug>/hypotheses.md  仮説台帳
+projects/<slug>/rubric.md      評価軸（ルーブリック・スコアラー）。AI が施策を採点する物差し
+projects/<slug>/proposals.md   施策の一覧（AI のおすすめと結果）
+projects/<slug>/dashboard.md   dashboard と todo の元データ
 projects/<slug>/customers/ 顧客の声（インタビュー・クライアントレビューの索引）
 projects/<slug>/research/  （研究PJ）研究課題と仮説・評価指標とベースライン・実験（EXP_xxx）・文献
 projects/<slug>/features/FEAT_xxx-<名前>/  機能ごとのフォルダ（企画・moc・レビュー記録・リリース後の意見）

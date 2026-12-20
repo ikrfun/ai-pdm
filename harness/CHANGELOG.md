@@ -14,3 +14,4 @@
 - 2026-12-20 v12: dashboard と todo の元データ projects/<slug>/dashboard.md（目的・向かっている方向・指標・この先のタスク（暫定）・課題と仮説・リスク・人のtodo と詳細リンク）と pm-dashboard スキルを追加。人に見せる文でIDだけを書かないルールを追加
 - 2026-12-20 v13: dashboard（Apps Script の Web ページ）と todo シートを実装（tools/apps-script/dashboard.gs, parse.gs, Dashboard.html）。元データは dashboard.md、todo は settings/todo.csv にも書き出す。起動時表示に期限が近い人の todo 3件。gas-deploy に Web アプリの公開手順
 - 2026-12-20 v13.1: dashboard にリンク（Drive のPJフォルダは自動、ほかは dashboard.md の「リンク」）
+- 2026-12-20 v14: human on the loop。評価軸（rubric.md・スコアラー）と施策の一覧（proposals.md）、pm-rubric / pm-propose スキル。dashboard に評価軸と AI のおすすめ施策を表示

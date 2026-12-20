@@ -49,6 +49,15 @@
   .pill { font-size:11px; padding:0 6px; border-radius:8px; flex:none; background:var(--bg); color:var(--sub); }
   .pill.fatal { background:#ffebe9; color:var(--bad); }
   .pill.big { background:#fff8c5; color:var(--warn); }
+  .rub { margin-top:8px; padding-top:6px; border-top:1px dashed var(--line); font-size:12px; color:var(--sub); }
+  .rub .sc { display:inline-block; margin-right:12px; color:var(--ink); }
+  .rub .sc small { color:var(--sub); }
+  .hint { font-weight:400; font-size:11px; margin-left:8px; }
+  .pr { display:flex; gap:10px; align-items:baseline; padding:6px 0; border-bottom:1px solid #eef1f4; font-size:14px; }
+  .pr:last-child { border-bottom:none; }
+  .pr .score { flex:none; width:44px; font-weight:700; color:var(--now); }
+  .pr .body { flex:1; }
+  .pr .meta { display:block; font-size:12px; color:var(--sub); }
   .sub { font-size:12px; color:var(--sub); margin-top:10px; }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); font-size:14px; }
   th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -78,7 +87,7 @@
   <section id="dash">
     <div class="links" id="links"></div>
     <div class="box"><div class="lbl">目的</div><div class="purpose" id="purpose"></div></div>
-    <div class="box"><div class="lbl">KGI・KPI</div><div id="metrics"></div></div>
+    <div class="box"><div class="lbl">KGI・KPI</div><div id="metrics"></div><div class="rub" id="rubric"></div></div>
     <div class="stagebar" id="stagebar"></div>
     <div class="stageinfo" id="stageinfo"></div>
     <div class="card">
@@ -86,6 +95,11 @@
       <p class="dir" id="dir"></p>
       <div id="flow"></div>
       <div class="tentative">※ この先のタスクは記録から組み立てた暫定の見通し</div>
+    </div>
+    <div class="card" id="propCard">
+      <h2>AI のおすすめ施策 <span class="hint">採用・見送りはエージェントに一言で</span></h2>
+      <div id="props"></div>
+      <div class="sub" id="propOther"></div>
     </div>
     <div class="card">
       <h2>いまある課題と仮説</h2>
@@ -127,6 +141,19 @@ if (!D.dash) {
   $("purpose").textContent = d.purpose || '（未記入）';
   $("metrics").innerHTML = d.metrics.map((m, i) =>
     `<span class="m ${i === 0 ? 'kgi' : ''}" title="${esc(m.note)}"><span class="v">${esc(m.value)}</span><span class="k">${i === 0 ? 'KGI ' : ''}${esc(m.name)}</span></span>`).join('') || '（未記入）';
+
+  const r = D.rubric || { scorers: [] };
+  $("rubric").innerHTML = r.scorers.length
+    ? link('評価軸', D.rubricUrl) + '： ' + r.scorers.map(x => `<span class="sc" title="${esc(x.what)}／${esc(x.scale)}">${esc(x.name)} <small>合格 ${esc(x.pass)}・重み ${esc(x.weight)}</small></span>`).join('')
+    : '評価軸（ルーブリック）はまだありません。エージェントに「評価軸を決めよう」と頼んでください。';
+
+  const props = (D.proposals || []);
+  const open = props.filter(x => x.state === '提案').sort((a, b) => b.score - a.score).slice(0, 3);
+  $("props").innerHTML = open.length ? open.map(x =>
+    `<div class="pr"><span class="score">${x.score ? x.score.toFixed(1) : '—'}</span><span class="body">${link(x.name, x.url)}<span class="meta">ねらい: ${esc(x.aim)}${x.why ? '／' + esc(x.why) : ''}${x.ask ? '／人に頼むこと: ' + esc(x.ask) : ''}</span></span></div>`).join('')
+    : '<div class="pr">いまおすすめはありません。エージェントに「次の施策を考えて」と頼めます。</div>';
+  const cnt = st => props.filter(x => x.state === st).length;
+  $("propOther").innerHTML = props.length ? `採用 ${cnt('採用')}・実施中 ${cnt('実施中')}・結果確認 ${cnt('結果確認')}・見送り ${cnt('見送り')}　` + link('施策の一覧', D.proposalsUrl) : '';
 
   let sel = p.now >= 0 ? p.now : 0;
   const drawStages = () => {

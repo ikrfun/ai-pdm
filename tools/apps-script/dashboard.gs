@@ -23,8 +23,13 @@ function doGet(e) {
     today: today,
     baseUrl: ScriptApp.getService().getUrl(),
     project: parseProject_(readText_(pjDir, 'project.md')),
-    dash: dashText ? parseDashboard_(dashText) : null
+    dash: dashText ? parseDashboard_(dashText) : null,
+    rubric: parseRubric_(readText_(pjDir, 'rubric.md')),
+    proposals: parseProposals_(readText_(pjDir, 'proposals.md'))
   };
+  data.rubricUrl = resolveLink_(root, 'projects/' + slug, 'rubric.md');
+  data.proposalsUrl = resolveLink_(root, 'projects/' + slug, 'proposals.md');
+  data.proposals.forEach(p => { p.url = p.link ? resolveLink_(root, 'projects/' + slug, p.link) : data.proposalsUrl; });
   if (data.dash) {
     const resolve = rel => rel ? resolveLink_(root, 'projects/' + slug, rel) : '';
     data.dash.links.forEach(l => { l.url = resolve(l.link); });
