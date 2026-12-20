@@ -13,3 +13,4 @@
 - 2026-12-20 v11: PJの種類（新規事業／研究・技術検証）を追加。研究PJは研究憲章、research/（研究課題RQと仮説RH・評価指標とベースライン・実験 EXP_xxx の設計と結果・文献）、研究ステージ（探索→仮説検証→有効性確認→統合・実用化→まとめ・終了）。res-question / res-experiment / res-next。起動時表示に研究仮説・実験・主指標の最良値
 - 2026-12-20 v12: dashboard と todo の元データ projects/<slug>/dashboard.md（目的・向かっている方向・指標・この先のタスク（暫定）・課題と仮説・リスク・人のtodo と詳細リンク）と pm-dashboard スキルを追加。人に見せる文でIDだけを書かないルールを追加
 - 2026-12-20 v13: dashboard（Apps Script の Web ページ）と todo シートを実装（tools/apps-script/dashboard.gs, parse.gs, Dashboard.html）。元データは dashboard.md、todo は settings/todo.csv にも書き出す。起動時表示に期限が近い人の todo 3件。gas-deploy に Web アプリの公開手順
+- 2026-12-20 v13.1: dashboard にリンク（Drive のPJフォルダは自動、ほかは dashboard.md の「リンク」）

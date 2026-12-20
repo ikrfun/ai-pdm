@@ -60,6 +60,7 @@ function parseDashboard_(text) {
   const kpiKey = s['KGI・KPI'] ? 'KGI・KPI' : '指標';
   return {
     updated: updated,
+    links: tableRows_(s['リンク']).filter(r => r[0] && r[1]).map(r => ({ name: r[0], link: r[1] })),
     purpose: sentence_(s['目的']),
     direction: sentence_(s['向かっている方向']),
     metrics: tableRows_(s[kpiKey]).map(r => ({ name: r[0], value: r[1] || '—', note: r[2] || '' })),

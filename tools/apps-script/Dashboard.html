@@ -9,6 +9,8 @@
   body { margin:0; font-family:-apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; color:var(--ink); background:var(--bg); font-size:14px; line-height:1.6; }
   header { background:#fff; border-bottom:1px solid var(--line); padding:10px 24px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   select { font-size:15px; font-weight:700; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .links { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; margin:-4px 0 14px; }
+  .links a::after { content:" ↗"; font-size:11px; }
   .type, .upd { font-size:12px; color:var(--sub); }
   nav { margin-left:auto; display:flex; gap:4px; }
   nav button { border:1px solid var(--line); background:#fff; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:13px; }
@@ -74,6 +76,7 @@
 
 <main>
   <section id="dash">
+    <div class="links" id="links"></div>
     <div class="box"><div class="lbl">目的</div><div class="purpose" id="purpose"></div></div>
     <div class="box"><div class="lbl">KGI・KPI</div><div id="metrics"></div></div>
     <div class="stagebar" id="stagebar"></div>
@@ -120,6 +123,7 @@ if (!D.dash) {
 } else {
   const d = D.dash, p = D.project;
   $("upd").textContent = '更新 ' + (d.updated || '—');
+  $("links").innerHTML = '<span class="lbl">リンク</span>' + d.links.map(l => link(l.name, l.url)).join('');
   $("purpose").textContent = d.purpose || '（未記入）';
   $("metrics").innerHTML = d.metrics.map((m, i) =>
     `<span class="m ${i === 0 ? 'kgi' : ''}" title="${esc(m.note)}"><span class="v">${esc(m.value)}</span><span class="k">${i === 0 ? 'KGI ' : ''}${esc(m.name)}</span></span>`).join('') || '（未記入）';

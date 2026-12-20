@@ -27,6 +27,8 @@ function doGet(e) {
   };
   if (data.dash) {
     const resolve = rel => rel ? resolveLink_(root, 'projects/' + slug, rel) : '';
+    data.dash.links.forEach(l => { l.url = resolve(l.link); });
+    data.dash.links.unshift({ name: 'Drive のPJフォルダ', url: pjDir.getUrl() });
     data.dash.hyps.forEach(h => { h.url = resolve(h.link); });
     data.dash.risks.forEach(r => { r.url = resolve(r.link); });
     data.dash.todo.forEach(t => { t.url = resolve(t.link); t.left = daysLeft_(t.due, today); });
