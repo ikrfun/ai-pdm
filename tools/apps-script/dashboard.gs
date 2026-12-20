@@ -6,7 +6,10 @@
  *  - todo シート: syncTodo() が全体の todo を期限順に並べ、settings/todo.csv も書き出す
  */
 const TODO_SHEET = 'todo';
-const TODO_HEADERS = ['PJ', 'タイトル', '担当', '内容', '完了条件', '着手日', '期限', '残り日数', '詳細', '状態', '備考'];
+const TODO_HEADERS = ['PJ', 'タイトル', '担当', '内容', '完了条件', '着手日', '期限', '残り日数', '詳細', '状態', '備考', 'ID'];
+/** シートで直してよい列（本人の todo.md に書き戻す。決定ログ D-28） */
+const TODO_EDITABLE = ['状態', '備考'];
+const TODO_STATES = ['未着手', '対応中', '完了', '見送り'];
 const INTAKE_SHEET = '受付リスト';
 const INTAKE_HEADERS = ['PJ', 'ID', '日付', 'クライアント', '情報源の会議', '発言・要約', 'いまの動き', '期待する動き', '機能', '担当', '判定', 'Issue'];
 
@@ -66,12 +69,13 @@ function syncTodo() {
 
     const ss = SpreadsheetApp.getActive();
     const sheet = ss.getSheetByName(TODO_SHEET) || ss.insertSheet(TODO_SHEET);
+    sheet.getRange(1, 1, sheet.getMaxRows(), sheet.getMaxColumns()).clearDataValidations();
     sheet.clear();
     sheet.getRange(1, 1, 1, TODO_HEADERS.length).setValues([TODO_HEADERS]).setFontWeight('bold').setBackground('#f1f3f4');
     sheet.setFrozenRows(1);
     if (rows.length) {
       const values = rows.map(r => [r.pj, r.task, r.owner, r.body, r.done, r.start, r.due, r.left === null ? '' : r.left,
-        r.url ? '=HYPERLINK("' + r.url.replace(/"/g, '""') + '","開く")' : '', r.state, r.note]);
+        r.url ? '=HYPERLINK("' + r.url.replace(/"/g, '""') + '","開く")' : '', r.state, r.note, r.id || '']);
       sheet.getRange(2, 1, values.length, TODO_HEADERS.length).setValues(values);
       const colors = rows.map(r => {
         const c = r.left === null ? null : r.left <= 3 ? '#ffebe9' : r.left <= 7 ? '#fff8c5' : null;
@@ -82,6 +86,11 @@ function syncTodo() {
     sheet.setColumnWidth(2, 300);
     sheet.setColumnWidth(4, 320);
     sheet.setColumnWidth(5, 240);
+    sheet.hideColumns(TODO_HEADERS.length);
+    const stCol = TODO_HEADERS.indexOf('状態') + 1;
+    if (rows.length) sheet.getRange(2, stCol, rows.length, 1)
+      .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(TODO_STATES, true).build());
+    protectSheet_(sheet, TODO_EDITABLE.map(h => TODO_HEADERS.indexOf(h) + 1), rows.length);
 
     const esc = s => { s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const csv = ['pj,id,title,owner,body,done,start,due,days_left,url,state,note']
@@ -162,6 +171,7 @@ function syncIntake_(root, projectsDir, ss) {
   if (rows.length) sheet.getRange(2, 1, rows.length, INTAKE_HEADERS.length).setValues(rows);
   sheet.getRange(1, 1, Math.max(rows.length, 1) + 1, INTAKE_HEADERS.length).createFilter();
   [6, 7, 8].forEach(c => sheet.setColumnWidth(c, 260));
+  protectSheet_(sheet, [], rows.length);
 }
 
 /**
@@ -217,15 +227,84 @@ function writeTab_(ss, name, t) {
   sheet.setFrozenRows(1);
   if (t.rows.length) sheet.getRange(2, 1, t.rows.length, n).setValues(t.rows).setWrap(true).setVerticalAlignment('top');
   sheet.getRange(1, 1, Math.max(t.rows.length, 1) + 1, n).createFilter();
+  protectSheet_(sheet, [], t.rows.length);
+}
+
+/**
+ * 自動で作り直すタブに「警告だけの保護」をかける（編集しようとすると、次の更新で消えることを知らせる）。
+ * editableCols の列（2行目以降）だけは警告なしで直せる
+ */
+function protectSheet_(sheet, editableCols, nRows) {
+  sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(p => p.remove());
+  const p = sheet.protect().setWarningOnly(true)
+    .setDescription('自動で作られる表です。直すときはエージェントに話しかけてください（todo の状態・備考だけはここで直せます）');
+  if (editableCols.length && nRows) p.setUnprotectedRanges(editableCols.map(c => sheet.getRange(2, c, nRows, 1)));
+}
+
+/**
+ * シートを直接編集したとき（インストール型の onEdit）。todo タブの状態・備考を、行の担当者の members/<id>/todo.md に書き戻す。
+ * 編集した人のメールがわかり、担当者のメールと違うときは元に戻す（1ファイル1人。決定ログ D-18・D-28）
+ */
+function onSheetEdit(e) {
+  const sheet = e.range.getSheet();
+  if (sheet.getName() !== TODO_SHEET || e.range.getRow() < 2) return;
+  const col = e.range.getColumn();
+  const head = TODO_HEADERS[col - 1];
+  if (TODO_EDITABLE.indexOf(head) < 0 || e.range.getNumRows() !== 1 || e.range.getNumColumns() !== 1) return;
+  const ss = sheet.getParent();
+  const row = sheet.getRange(e.range.getRow(), 1, 1, TODO_HEADERS.length).getValues()[0];
+  const get = h => String(row[TODO_HEADERS.indexOf(h)] || '').trim();
+  const owner = get('担当'), state = get('状態') || '未着手';
+  const undo = msg => { e.range.setValue(e.oldValue === undefined ? '' : e.oldValue); ss.toast(msg, 'todo', 8); };
+  if (!owner || !/^[a-z0-9][a-z0-9-]*$/.test(owner)) return undo('担当が決まっていない行は、ここでは直せません。エージェントに話しかけてください。');
+  if (TODO_STATES.indexOf(state) < 0) return undo('状態は ' + TODO_STATES.join(' / ') + ' のどれかにしてください。');
+  const editor = (e.user && e.user.getEmail && e.user.getEmail()) || '';
+  const ownerEmail = memberEmail_(ss, owner);
+  if (editor && ownerEmail && editor.toLowerCase() !== ownerEmail.toLowerCase()) return undo('自分の担当の行だけ直せます（' + owner + ' さんの行です）。');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return undo('ほかの更新中でした。少し待ってからもう一度直してください。');
+  try {
+    const dir = child_(child_(DriveApp.getFolderById(getRootId_()), 'members', false), owner, false);
+    const it = dir ? dir.getFilesByName('todo.md') : null;
+    if (!it || !it.hasNext()) return undo('members/' + owner + '/todo.md が見つかりません。');
+    const file = it.next();
+    const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+    const next = setMemberTodo_(docsClean_(file.getBlob().getDataAsString('UTF-8')),
+      { id: get('ID'), title: get('タイトル'), state: state, note: get('備考'), today: today });
+    if (next === null) return undo('この行を ' + owner + ' さんの todo で見つけられませんでした。エージェントに話しかけてください。');
+    file.setContent(next);
+    if (state === '対応中' && !get('着手日')) sheet.getRange(e.range.getRow(), TODO_HEADERS.indexOf('着手日') + 1).setValue(today);
+    ss.toast(owner + ' さんの todo に書き戻しました。', 'todo', 4);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** メンバー表（members タブ）から id のメールを引く */
+function memberEmail_(ss, id) {
+  const sh = ss.getSheetByName('members');
+  if (!sh) return '';
+  const v = sh.getDataRange().getValues();
+  const ci = v[0].indexOf('id'), ce = v[0].indexOf('email');
+  if (ci < 0 || ce < 0) return '';
+  for (let r = 1; r < v.length; r++) if (String(v[r][ci]).trim() === id) return String(v[r][ce]).trim();
+  return '';
 }
 
 /** 以前の「1時間ごと」の syncTodo トリガーを、人の操作なしで TODO_EVERY_MIN_ 分ごとに付け替える */
 function retuneTodoTrigger_() {
   const props = PropertiesService.getScriptProperties();
-  if (props.getProperty('TODO_TRIGGER') === String(TODO_EVERY_MIN_)) return;
+  if (props.getProperty('TODO_TRIGGER') === String(TODO_EVERY_MIN_) + '+edit') return;
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'syncTodo').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('syncTodo').timeBased().everyMinutes(TODO_EVERY_MIN_).create();
-  props.setProperty('TODO_TRIGGER', String(TODO_EVERY_MIN_));
+  ensureEditTrigger_();
+  props.setProperty('TODO_TRIGGER', String(TODO_EVERY_MIN_) + '+edit');
+}
+
+/** シートの直接編集を書き戻すトリガー（無ければ作る） */
+function ensureEditTrigger_() {
+  if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'onSheetEdit')) return;
+  ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
 }
 
 /** dashboard の Web ページの URL をシートに知らせる（メニューから） */

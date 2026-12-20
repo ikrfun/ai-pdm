@@ -31,7 +31,8 @@ function setupTriggers() {
   ScriptApp.newTrigger('syncMembers').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('syncMembers').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('syncTodo').timeBased().everyMinutes(TODO_EVERY_MIN_).create();
-  PropertiesService.getScriptProperties().setProperty('TODO_TRIGGER', String(TODO_EVERY_MIN_));
+  ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
+  PropertiesService.getScriptProperties().setProperty('TODO_TRIGGER', String(TODO_EVERY_MIN_) + '+edit');
   ensureHeader_();
   syncMembers();
   syncTodo();

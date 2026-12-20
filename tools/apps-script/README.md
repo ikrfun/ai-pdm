@@ -27,6 +27,6 @@ clasp のインストール確認、シートとスクリプトの作成、シ�
 ## dashboard と todo（dashboard.gs, parse.gs, Dashboard.html）
 - 元データは `projects/<slug>/dashboard.md`（エージェントが pm-dashboard スキルで更新）と `project.md`（ステージ）。
 - **dashboard**: Web アプリとしてデプロイした URL を開く。1PJ1画面（目的 → KGI・KPI → ステージ → 向かっている方向 → 課題と仮説）と todo タブ。PJの切り替えは左上、または `?pj=<slug>`。
-- **todo シート**: PJの「人のタスク」（todo.md と各メンバーの todo.md を集めたもの）を期限順に並べる（3日以内は赤、7日以内は黄、詳細リンク付き）。10分ごと、またはメニュー「todo を更新」で作り直す。PC上のエージェント用に `settings/todo.csv` も書き出す。
+- **todo シート**: PJの「人のタスク」（todo.md と各メンバーの todo.md を集めたもの）を期限順に並べる（3日以内は赤、7日以内は黄、詳細リンク付き）。10分ごと、またはメニュー「todo を更新」で作り直す。**状態・備考の列だけはシートで直してよい**（本人の行なら members/<id>/todo.md に自動で書き戻す）。ほかの列と、受付リスト・仮説台帳・レビュー記録のタブは、編集しようとすると「次の更新で消える」警告が出る（直すときはエージェントに話しかける）。PC上のエージェント用に `settings/todo.csv` も書き出す。
 - 詳細リンクの相対パスは Drive のファイルの URL に変わる。GitHub Issue の URL はそのまま。
 - 公開範囲は既定で自分だけ（appsscript.json の webapp.access）。
