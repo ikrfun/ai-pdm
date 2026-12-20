@@ -20,3 +20,4 @@
 - 2026-12-20 v17: Google ドキュメントで読みやすく。 PJ・個人のひな形から HTML コメントと Mermaid を外し、選択肢と書き方を docs/record-formats.md に集約。AGENTS.md §7 に「Google ドキュメントで読みやすく書く」（使う書式・表は5列まで・先頭に要約）。開発前チェックは Docs のエスケープ（\[ \]）も数える。仮説台帳とレビュー記録もメンバー管理シートのタブ（「仮説台帳」「レビュー記録」）に毎時写す（syncLedgers_、列は md の見出しのまま）。Docs で編集された md（記号の前の \・&nbsp;・:---- の区切りなど）を Apps Script と todo.sh が戻してから読む（docsClean_）
 - 2026-12-20 v18: 環境変数の名前を PM_ から AIPDM_ に変更（AIPDM_MEMBER / AIPDM_MACHINE / AIPDM_ROOT、スクリプトプロパティ AIPDM_HARNESS_FOLDER_ID）。古い名前でも動き、起動時にエージェントが書き換えを提案する
 - 2026-12-20 v19: このPCの初期設定スキル ai-pdm-setup（macOS・Windows）。起動時フックが scripts/setup-check.sh で環境変数などを調べ、未済ならエージェントが了承を得て設定する。docs/setup-windows.md、README に Windows の案内
+- 2026-12-20 v20: 使う人にコマンドを打たせない（D-27）。README のはじめかたを「エージェントに URL を渡して話しかける」だけにし、展開・初期設定・更新はエージェントが実行（startup.sh --no-launch、README の「エージェントへ」）。Windows の手順も同じ形に

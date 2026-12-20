@@ -29,20 +29,21 @@
 
 ## はじめかた（人間がやること）
 
-**新しいPJを始めるとき**
-1. Google Drive に空のフォルダを作る（例: `my-app-ai-pdm`）。
-2. ターミナルでそのフォルダに移動し、次の2行を貼る:
-   ```
-   gh repo clone ikrfun/ai-pdm "$HOME/.cache/ai-pdm-template" -- --depth 1 2>/dev/null || git -C "$HOME/.cache/ai-pdm-template" pull --ff-only
-   bash "$HOME/.cache/ai-pdm-template/scripts/startup.sh" "$PWD"
-   ```
-3. エージェントが起動して、PJ名・種類・目的・メンバー・KPI などを質問してくるので答える。
-   環境変数の設定、GitHub やメンバー管理シートの準備は、エージェントが確認をとってから代わりにやります。人に頼まれるのは、ログインと許可のボタンだけです。
+**コマンドは打ちません。** PCに慣れていなくても、エンジニアでなくても、AIエージェントがあれば使えます。人がやるのは、エージェントに話しかけることと、ログイン・許可のボタンを押すことだけです。
 
-**このPCで初めて使うとき**
-- macOS: 上の手順のままで使えます。エージェントが起動したときに、このPCの初期設定（環境変数など）が済んでいなければ、了承をとってから代わりにやります。
-- Windows: [Windows で使う](docs/setup-windows.md) の手順で、Git Bash などを入れてから始めてください。初期設定はエージェントがやります。
-- 環境変数は `AIPDM_MEMBER`（自分の id）・`AIPDM_MACHINE`（このPCの名前）・`AIPDM_ROOT`（ワークスペースのフォルダ）です。以前の `PM_` で始まる名前でも動きます。
+**用意するもの**
+- AIエージェント（例: Claude のデスクトップアプリの Claude Code。Codex・Kiro でもよい）
+- パソコン版 Google ドライブ（Mac・Windows どちらでも）
+
+**新しいPJを始めるとき**
+1. Google ドライブに空のフォルダを作る（例: `my-app-ai-pdm`）。
+2. エージェントで、そのフォルダを開く。
+3. こう話しかける: **「https://github.com/ikrfun/ai-pdm を使って、このフォルダで新しいPJを始めたい」**
+4. エージェントが、型の取り込み・このPCの初期設定・PJ名や目的の聞き取りを順に進めます。聞かれたことに答え、許可を求められたら押すだけです。
+
+**すでにあるワークスペースに参加するとき**
+- エージェントでワークスペースのフォルダを開き、「使い始めたい」と話しかける。このPCの初期設定がまだなら、エージェントが気づいて進めます。
+- Windows の人は [Windows で使う](docs/setup-windows.md) も見てください（エージェントが代わりに入れるものの説明です）。
 
 **ふだん**
 - 思ったことを、そのまま話す。「今日やることは？」「クライアントに見せたら〜と言われた」「これ終わった」「〇〇さんに振って」「この機能を作りたい」「質問攻めにして」「定例のメモ渡すね」「やっぱり〜はやめる」など。
@@ -51,10 +52,18 @@
 
 **たまに**
 - エージェントが型の修正を提案してきたら、OKするか決める（このリポジトリへの PR になります）。
-- 型を最新にする: `git -C "$HOME/.cache/ai-pdm-template" pull --ff-only` のあと、ワークスペースで `bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "$PWD"`。PJの記録・個人領域・設定は上書きされません。
+- 「型を最新にして」と話しかける。PJの記録・個人領域・設定は上書きされません。
 
 ---
 以下は、エージェントと、型を直す人のための資料です。
+
+## エージェントへ: このリポジトリの URL を渡されて「始めたい」と言われたら
+人にはコマンドを打たせない。以下を自分で実行し、人には許可とログインだけを頼む（OS は `uname -s`: `Darwin`＝macOS、`MINGW*` `MSYS*`＝Windows の Git Bash）。
+1. git が無ければ、了承を得て入れる（macOS: `xcode-select --install`、Windows: `winget install --id Git.Git -e`）。gh は無くてよい（公開リポジトリなので git だけで取れる）。
+2. テンプレートを取る: `git clone --depth 1 https://github.com/ikrfun/ai-pdm.git "$HOME/.cache/ai-pdm-template"`（あれば `git -C "$HOME/.cache/ai-pdm-template" pull --ff-only`）。
+3. 開いているフォルダ（Google ドライブの中の空のフォルダ）に展開する: `bash "$HOME/.cache/ai-pdm-template/scripts/startup.sh" --no-launch "<このフォルダ>"`。
+4. 展開したフォルダの `AGENTS.md` を読み、`scripts/hooks/pm-context.sh` を実行して、出てきた順に進める（このPCの初期設定は ai-pdm-setup、ワークスペースとPJは ws-init）。
+- 「型を最新にして」と言われたら: 2 の pull のあと `bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "<ワークスペース>"`。
 
 ## 構成
 ```

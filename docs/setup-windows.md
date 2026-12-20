@@ -1,44 +1,29 @@
 # Windows で使う
 
-ai-pdm のスクリプトとフックは bash で動きます。Windows では **Git Bash**（Git for Windows に入っています）を使います。
-環境変数などの初期設定は、エージェントが起動したときに足りないものを見つけて、了承をとってから代わりにやります（ai-pdm-setup）。人がやるのは、下の「入れるもの」と、ログイン・許可のボタンだけです。
+**コマンドは打ちません。** Mac と同じく、エージェントに話しかけるだけで始められます。
+人がやるのは、下の2つを入れることと、エージェントに許可やログインを求められたときにボタンを押すことだけです。
 
-## 入れるもの（最初の1回）
-| もの | 入れ方 | 何に使う |
-|---|---|---|
-| Git for Windows（Git Bash） | https://git-scm.com/download/win 、または `winget install Git.Git` | スクリプト・フックを動かす |
-| GitHub CLI | `winget install GitHub.cli` のあと `gh auth login` | テンプレートの取得、Issue・PR |
-| パソコン版 Google ドライブ | https://www.google.com/drive/download/ | ワークスペースを Drive に置く（例: `G:\マイドライブ\...`） |
-| コーディングエージェント | Claude Code・Codex・Kiro のどれか | 対話して記録する |
-| （任意）Node.js と clasp | `winget install OpenJS.NodeJS.LTS` のあと `npm i -g @google/clasp` | メンバー管理シート・dashboard を作る（gas-deploy） |
-
-改行コードで .sh が壊れないよう、Git Bash で一度だけ: `git config --global core.autocrlf input`
-
-## 新しいPJを始める
-1. Google ドライブに空のフォルダを作る（例: `my-app-ai-pdm`）。
-2. エクスプローラーでそのフォルダを開き、右クリック →「Open Git Bash here」。
-3. macOS と同じ2行を貼る:
-   ```
-   gh repo clone ikrfun/ai-pdm "$HOME/.cache/ai-pdm-template" -- --depth 1 2>/dev/null || git -C "$HOME/.cache/ai-pdm-template" pull --ff-only
-   bash "$HOME/.cache/ai-pdm-template/scripts/startup.sh" "$PWD"
-   ```
-4. エージェントが起動して質問してくるので答える。このPCの初期設定（環境変数）もこのときにやってくれます。
-
-## すでにあるワークスペースに参加する
-1. Git Bash でワークスペースのフォルダを開き、`bash scripts/setup.sh` を実行する。
-2. エージェントを起動する。「このPCの初期設定がまだです」と聞かれたら、OK と答える。
-
-## 環境変数（エージェントが設定するもの）
-Windows ではユーザー環境変数に入ります（`setx`）。設定したあとは、ターミナルとエージェントを開き直すと有効になります。
-| 名前 | 中身 |
+## 人が入れるもの（最初の1回）
+| もの | 入れ方 |
 |---|---|
-| AIPDM_MEMBER | 自分の id（メンバー管理シートの id） |
-| AIPDM_MACHINE | このPCの名前（例: `work-win`） |
-| AIPDM_ROOT | ワークスペースのフォルダ（例: `G:\マイドライブ\my-app-ai-pdm`） |
+| AIエージェント | 例: Claude のデスクトップアプリを入れて、Claude Code を使えるようにする（Codex・Kiro でもよい） |
+| パソコン版 Google ドライブ | https://www.google.com/drive/download/ から入れて、ログインする |
+
+## 始め方
+- 新しいPJ: Google ドライブに空のフォルダを作り、エージェントでそのフォルダを開いて「https://github.com/ikrfun/ai-pdm を使って、このフォルダで新しいPJを始めたい」と話しかける。
+- 参加するとき: エージェントでワークスペースのフォルダを開いて「使い始めたい」と話しかける。
+
+## エージェントが代わりにやること（参考）
+| こと | 中身 |
+|---|---|
+| Git for Windows（Git Bash） | 無ければ許可を得て入れる（`winget install --id Git.Git -e`）。ai-pdm のスクリプトとフックは Git Bash で動く |
+| 改行コードの設定 | `git config --global core.autocrlf input`（.sh が壊れないように） |
+| 環境変数 | `AIPDM_MEMBER`（自分の id）・`AIPDM_MACHINE`（このPCの名前）・`AIPDM_ROOT`（ワークスペースのフォルダ、例 `G:\マイドライブ\my-app-ai-pdm`）を、ユーザー環境変数に入れる（`setx`）。エージェントを開き直すと有効になる |
+| このPCの設定ファイル | `members/<id>/machines/<PCの名前>.md` |
+| GitHub・メンバー管理シート | 必要になったときに準備する。ブラウザでのログインと許可だけ人に頼む |
 
 以前の名前（PM_MEMBER など）が残っていても動きます。エージェントが書き換えを提案します。
 
-## うまく動かないとき
-- 「bash が見つからない」: Git for Windows を入れ直し、Claude Code などのエージェントを開き直す。
-- `.sh` で `$'\r'` のエラー: 上の `core.autocrlf input` を設定してから、`bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "$PWD"` で型を入れ直す。
-- Drive のファイルが開けない: パソコン版 Google ドライブで、そのフォルダを「オフラインで使用可能」にする。
+## うまく動かないとき（エージェントに伝えればよい）
+- 「bash が見つからない」と出る → 「Git を入れて」と頼む。入ったらエージェントを開き直す。
+- Drive のファイルが開けない → パソコン版 Google ドライブで、そのフォルダを「オフラインで使用可能」にする。

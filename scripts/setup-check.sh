@@ -26,7 +26,6 @@ if [ -n "$AIPDM_MEMBER" ]; then
   [ -f "$ROOT/members/$AIPDM_MEMBER/machines/$m.md" ] || say "members/$AIPDM_MEMBER/machines/$m.md（このPCの設定）がない"
 fi
 command -v git >/dev/null 2>&1 || say "git がない"
-command -v gh >/dev/null 2>&1 || say "gh（GitHub CLI）がない: GitHub の Issue・PR に使う"
 [ -f "$ROOT/.claude/settings.json" ] || say ".claude/settings.json（Claude Code のフック）がない: scripts/setup.sh を実行する"
 [ -d "$ROOT/.claude/skills/ai-pdm-setup" ] || say ".claude/skills/ がない・古い: scripts/setup.sh を実行する"
 [ "$miss" -eq 0 ] && exit 0

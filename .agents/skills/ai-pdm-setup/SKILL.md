@@ -4,7 +4,7 @@ description: このPCで ai-pdm を使う初期設定（環境変数 AIPDM_MEMBE
 ---
 # ai-pdm-setup — このPCの初期設定
 
-人はコマンドを覚えていない前提で進める。足りないものは `scripts/setup-check.sh` が教えてくれる（起動時フック pm-context.sh が呼んでいる）。
+**使う人はコマンドを知らない前提で進める（決定ログ D-27）。** コマンドはすべてエージェントが実行し、人には許可とログインのボタンだけを頼む。コマンドを貼らせない。足りないものは `scripts/setup-check.sh` が教えてくれる（起動時フック pm-context.sh が呼んでいる）。
 
 ## 0. 始める前に
 - 人に1行で聞く: 「このPCの初期設定がまだです。いま数分でやってよいですか？（環境変数とこのPCの設定ファイルを作ります）」。断られたら、その日はもう聞かない。
@@ -38,16 +38,16 @@ for v in PM_MEMBER PM_MACHINE PM_ROOT; do MSYS_NO_PATHCONV=1 reg delete 'HKCU\En
 ## 3. このワークスペースの準備
 - `bash scripts/setup.sh` を実行する（Claude Code のフック `.claude/settings.json` と `.claude/skills/` を作る。Drive の同期で消えることがあるので、何度実行してもよい）。
 - `members/<id>/machines/<PCの名前>.md` が無ければ、`members/_template/machines/_example.md` から作り、調べた値を入れる: OS、ワークスペースのフォルダ、git・gh・node・clasp のバージョン、使っているエージェント。絶対パスはここにだけ書く。
-- git が無い: macOS は `xcode-select --install`、Windows は Git for Windows（Git Bash 入り）を入れるよう頼む。
-- gh が無い: macOS は `brew install gh`、Windows は `winget install GitHub.cli`。入れたら `gh auth login` は人に頼む（ブラウザでの許可が要る）。
+- git が無い: 了承を得て自分で入れる（macOS: `xcode-select --install` を実行し、出てきた画面の「インストール」だけ押してもらう。Windows: `winget install --id Git.Git -e`）。
+- gh（GitHub CLI）は、GitHub の Issue・PR が必要になったときに入れる（macOS: `brew install gh`、Windows: `winget install --id GitHub.cli -e`）。ログインは `gh auth login --web` を自分で実行し、ブラウザの「許可」だけ押してもらう。
 - メンバー管理シートを作る・直すのは gas-deploy（このスキルではやらない）。
 
 ## 4. 仕上げ
-- もう一度 `bash scripts/setup-check.sh` を実行し、何も出なければ完了。残ったものは、人にしかできないもの（シートへの行の追加、gh のログイン）だけを1行ずつ頼む。
+- もう一度 `bash scripts/setup-check.sh` を実行し、何も出なければ完了。残ったものは、人にしかできないもの（メンバー管理シートへの行の追加など）だけを、どこを押せばよいかまで1行ずつ頼む。
 - `members/<id>/log/<今日>.md` に「このPCの初期設定」を1行残す。
 - 報告は1行: 「このPC（<PCの名前>）を <id> として設定しました。エージェントを開き直すと反映されます。」
 
 ## Windows で気をつけること
 - フックとスクリプトは bash で動く。Windows では Git for Windows の Git Bash を使う（Claude Code も Windows では Git Bash を使う）。
 - Google ドライブは「パソコン版 Google ドライブ」でマウントする（例: `G:\マイドライブ\...`）。Git Bash では `/g/マイドライブ/...` に見える。
-- 改行コードで .sh が壊れたら `git config --global core.autocrlf input` を勧める。
+- 改行コードで .sh が壊れないよう、`git config --global core.autocrlf input` を自分で設定する。
