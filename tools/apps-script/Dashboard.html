@@ -133,7 +133,7 @@
 
     <section class="block">
       <div class="lbl">いまある課題と仮説</div>
-      <div class="card"><div id="hyps"></div><div class="foot" id="risks"></div></div>
+      <div class="card"><div id="hyps"></div><div class="foot" id="risks"></div><div class="foot" id="intake"></div></div>
     </section>
     <div class="upd" id="upd"></div>
   </div>
@@ -202,13 +202,16 @@ if (!D.dash) {
   const pc = { '致命的': 'fatal', '主要': 'fatal', '大': 'big' };
   $("hyps").innerHTML = d.hyps.map(h =>
     `<div class="row" title="${esc(h.how)}"><span class="pill ${pc[h.weight] || ''}">${esc(h.weight)}</span><span>${link(named(h.name), h.url)}</span><span class="state">${esc(h.state)}</span></div>`).join('') || '（未記入）';
+  const ik = D.intake;
+  $("intake").innerHTML = ik && ik.total ? `クライアントからの受付: 未対応 ${ik.open}件（機能にひもづかないもの ${ik.noFeat}件）　${link('受付リスト', ik.url)}` : '';
   $("risks").innerHTML = d.risks.length ? 'リスク: ' + d.risks.map(x => link(named(x.name), x.url)).join('　') : '';
 
   $("todoRows").innerHTML = d.todo.map(t => {
     const cls = t.left === null ? '' : t.left <= 3 ? 'soon' : t.left <= 7 ? 'near' : '';
     const left = t.left === null ? '期限なし' : t.left < 0 ? `${-t.left}日超過` : t.left === 0 ? '今日' : `あと${t.left}日`;
     const due = t.due ? esc(t.due.slice(5).replace('-', '/')) : '';
-    return `<div class="row ${cls}"><span class="due">${due}<b>${left}</b></span><span class="task">${link(esc(t.task), t.url)}${t.why ? `<span class="why">${esc(t.why)}</span>` : ''}</span>${t.owner ? `<span class="who">${esc(t.owner)}</span>` : ''}<span class="state">${esc(t.state)}</span></div>`;
+    const more = [t.body, t.done ? '完了条件: ' + t.done : '', t.start ? '着手 ' + t.start : '', t.note ? '備考: ' + t.note : ''].filter(Boolean).map(esc).join('<br>');
+    return `<div class="row ${cls}"><span class="due">${due}<b>${left}</b></span><span class="task">${more ? `<details><summary>${esc(t.task)}</summary><div class="meta">${more}${t.url ? '<br>' + link('詳細', t.url) : ''}</div></details>` : link(esc(t.task), t.url)}</span>${t.owner ? `<span class="who">${esc(t.owner)}</span>` : ''}<span class="state">${esc(t.state)}</span></div>`;
   }).join('') || '<div class="row">いまやることはありません</div>';
 }
 </script>

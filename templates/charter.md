@@ -58,11 +58,11 @@
 ## 5. 置き場所（repo・タスク・会議）
 | 種類 | 場所（URL/パス） | 備考 |
 |---|---|---|
-| PJ管理（この憲章など） | pm-harness/projects/<slug>/（Google Drive） |  |
+| PJ管理（この憲章など） | <ワークスペース>/projects/<slug>/（Google Drive） |  |
 | タスク（開発・調査） | <GitHub Project のURL> | type:dev / type:research |
 | コード | <GitHub リポジトリのURL> | 開発PJのみ |
 | 会議の記録 | <Google Meet/[<slug>] 定例 のURL> | 索引は meetings.md |
-| 資料・成果物 | pm-harness/projects/<slug>/files/ |  |
+| 資料・成果物 | <ワークスペース>/projects/<slug>/files/ |  |
 
 ## 6. 制約
 - 期限:

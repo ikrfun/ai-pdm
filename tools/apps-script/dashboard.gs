@@ -2,11 +2,13 @@
  * dashboard（Web ページ）と todo（シート）
  *  - 元データ: projects/<slug>/dashboard.md と project.md（エージェントが pm-dashboard スキルで更新）
  *  - todo: projects/<slug>/todo.md（管理者が割り振り）＋ members/<id>/todo.md（本人が状態を更新）を ID でつなぐ（parse.gs の mergeTodo_）
- *  - Web ページ: 1PJ1画面。ワークスペースにPJが1つならそれを出す（?pj=<slug> は予備）
+ *  - Web ページ: 1PJ1画面（1ワークスペース＝1PJ）。_ で始まるサンプルは除く。?pj=<slug> は予備
  *  - todo シート: syncTodo() が全体の todo を期限順に並べ、settings/todo.csv も書き出す
  */
 const TODO_SHEET = 'todo';
-const TODO_HEADERS = ['PJ', 'やること', '担当', 'なぜ', '期限', '残り日数', '詳細', '状態', 'メモ'];
+const TODO_HEADERS = ['PJ', 'タイトル', '担当', '内容', '完了条件', '着手日', '期限', '残り日数', '詳細', '状態', '備考'];
+const INTAKE_SHEET = '受付リスト';
+const INTAKE_HEADERS = ['PJ', 'ID', '日付', 'クライアント', '情報源の会議', '発言・要約', 'いまの動き', '期待する動き', '機能', '担当', '判定', 'Issue'];
 
 function doGet(e) {
   const root = DriveApp.getFolderById(getRootId_());
@@ -20,7 +22,6 @@ function doGet(e) {
   const dashText = readText_(pjDir, 'dashboard.md');
   const data = {
     slug: slug,
-    slugs: slugs,
     today: today,
     baseUrl: ScriptApp.getService().getUrl(),
     project: parseProject_(readText_(pjDir, 'project.md')),
@@ -38,6 +39,9 @@ function doGet(e) {
     data.dash.hyps.forEach(h => { h.url = resolve(h.link); });
     data.dash.risks.forEach(r => { r.url = resolve(r.link); });
     data.dash.todo = collectTodo_(root, slug, today);
+    const intake = parseIntake_(readText_(pjDir, 'intake.md'));
+    const open = intake.filter(x => x.verdict === '未対応' || x.verdict === '');
+    data.intake = { open: open.length, noFeat: open.filter(x => !x.feat).length, total: intake.length, url: resolveLink_(root, 'projects/' + slug, 'intake.md') };
   }
   const t = HtmlService.createTemplateFromFile('Dashboard');
   t.dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
@@ -46,7 +50,7 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-/** 全PJの todo をシートと settings/todo.csv に書き出す（トリガーとメニューから呼ぶ） */
+/** PJの todo をシートと settings/todo.csv に、受付リストを「受付リスト」タブに書き出す（トリガーとメニューから呼ぶ） */
 function syncTodo() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
@@ -65,7 +69,7 @@ function syncTodo() {
     sheet.getRange(1, 1, 1, TODO_HEADERS.length).setValues([TODO_HEADERS]).setFontWeight('bold').setBackground('#f1f3f4');
     sheet.setFrozenRows(1);
     if (rows.length) {
-      const values = rows.map(r => [r.pj, r.task, r.owner, r.why, r.due, r.left === null ? '' : r.left,
+      const values = rows.map(r => [r.pj, r.task, r.owner, r.body, r.done, r.start, r.due, r.left === null ? '' : r.left,
         r.url ? '=HYPERLINK("' + r.url.replace(/"/g, '""') + '","開く")' : '', r.state, r.note]);
       sheet.getRange(2, 1, values.length, TODO_HEADERS.length).setValues(values);
       const colors = rows.map(r => {
@@ -74,17 +78,19 @@ function syncTodo() {
       });
       sheet.getRange(2, 1, rows.length, TODO_HEADERS.length).setBackgrounds(colors);
     }
-    sheet.setColumnWidth(2, 360);
+    sheet.setColumnWidth(2, 300);
     sheet.setColumnWidth(4, 320);
+    sheet.setColumnWidth(5, 240);
 
     const esc = s => { s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const csv = ['pj,id,task,owner,why,due,days_left,url,state,note']
-      .concat(rows.map(r => [r.pj, r.id, r.task, r.owner, r.why, r.due, r.left === null ? '' : r.left, r.url, r.state, r.note].map(esc).join(',')))
+    const csv = ['pj,id,title,owner,body,done,start,due,days_left,url,state,note']
+      .concat(rows.map(r => [r.pj, r.id, r.task, r.owner, r.body, r.done, r.start, r.due, r.left === null ? '' : r.left, r.url, r.state, r.note].map(esc).join(',')))
       .join('\n') + '\n';
     const settingsDir = child_(root, 'settings', true);
     const it = settingsDir.getFilesByName('todo.csv');
     if (it.hasNext()) it.next().setContent(csv);
     else settingsDir.createFile('todo.csv', csv, MimeType.CSV);
+    syncIntake_(root, projectsDir, ss);
   } finally {
     lock.releaseLock();
   }
@@ -109,14 +115,51 @@ function collectTodo_(root, slug, today) {
         members[id] = parseMemberTodo_(readText_(f, 'todo.md'));
       }
     }
-    rows = mergeTodo_(slug, parseTodoAssign_(assignText), members);
+    const project = parseProject_(readText_(pjDir, 'project.md'));
+    rows = mergeTodo_(slug, parseTodoAssign_(assignText), members,
+      intakeTodos_(parseIntake_(readText_(pjDir, 'intake.md')), listFeatures_(pjDir), project.manager));
   } else {
     const dash = readText_(pjDir, 'dashboard.md');
-    rows = dash ? parseDashboard_(dash).todo.map(t => ({ id: '', task: t.task, why: t.why, owner: '', due: t.due, link: t.link, state: t.state, note: '' })) : [];
+    rows = dash ? parseDashboard_(dash).todo.map(t => ({ id: '', task: t.task, body: t.why, done: '', owner: '', due: t.due, link: t.link, state: t.state, start: '', note: '' })) : [];
     rows.sort(byDue_);
   }
   rows.forEach(t => { t.url = t.link ? resolveLink_(root, 'projects/' + slug, t.link) : ''; t.left = daysLeft_(t.due, today); });
   return rows;
+}
+
+/** features/ の各 FEAT の feature.md を読んで {FEAT_xxx: {name, owner}} */
+function listFeatures_(pjDir) {
+  const out = {};
+  const fdir = child_(pjDir, 'features', false);
+  if (!fdir) return out;
+  const it = fdir.getFolders();
+  while (it.hasNext()) {
+    const f = parseFeature_(readText_(it.next(), 'feature.md'));
+    if (f.id) out[f.id] = f;
+  }
+  return out;
+}
+
+/** 受付リスト（projects/<slug>/intake.md が正本）をシートの「受付リスト」タブに写す。人はフィルタで見る */
+function syncIntake_(root, projectsDir, ss) {
+  const rows = [];
+  listProjects_(projectsDir).forEach(slug => {
+    const pjDir = child_(projectsDir, slug, false);
+    const feats = listFeatures_(pjDir);
+    parseIntake_(readText_(pjDir, 'intake.md')).forEach(x => {
+      const link = u => !u ? '' : '=HYPERLINK("' + resolveLink_(root, 'projects/' + slug, u).replace(/"/g, '""') + '","開く")';
+      const feat = x.feat && feats[x.feat] ? feats[x.feat].name + '（' + x.feat + '）' : x.feat;
+      rows.push([slug, x.id, x.date, x.client, link(x.source), x.said, x.now, x.want, feat, x.owner || (feats[x.feat] || {}).owner || '', x.verdict, link(x.issue)]);
+    });
+  });
+  const sheet = ss.getSheetByName(INTAKE_SHEET) || ss.insertSheet(INTAKE_SHEET);
+  if (sheet.getFilter()) sheet.getFilter().remove();
+  sheet.clear();
+  sheet.getRange(1, 1, 1, INTAKE_HEADERS.length).setValues([INTAKE_HEADERS]).setFontWeight('bold').setBackground('#f1f3f4');
+  sheet.setFrozenRows(1);
+  if (rows.length) sheet.getRange(2, 1, rows.length, INTAKE_HEADERS.length).setValues(rows);
+  sheet.getRange(1, 1, Math.max(rows.length, 1) + 1, INTAKE_HEADERS.length).createFilter();
+  [6, 7, 8].forEach(c => sheet.setColumnWidth(c, 260));
 }
 
 /** dashboard の Web ページの URL をシートに知らせる（メニューから） */

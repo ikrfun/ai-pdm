@@ -15,7 +15,7 @@ FEAT は「1〜2週間のスプリントで、企画から設計・開発まで�
 1. 番号を採番する: `projects/<slug>/features/` の最大の FEAT 番号 +1（3桁、例 FEAT_007）。名前は英小文字とハイフンの短い slug。
 2. `templates/feature/` を `projects/<slug>/features/FEAT_<番号>-<slug>/` にコピーし、`{{NO}}` `{{NAME}}` `{{SLUG}}` `{{OWNER}}` を埋める（feature.md, reviews.md, feedback.md, moc/）。
 3. 人間と決める（一度に1〜2問）:
-   - 担当（`settings/members.csv` の id）と、スプリントの期間（1〜2週間。超えるなら FEAT を分ける提案）
+   - 担当を2人: **企画担当**（機能を保証）と**開発担当**（コードの綺麗さを保証）。`settings/members.csv` の id。同じ人でもよい。スプリントの期間（1〜2週間。超えるなら FEAT を分ける提案）
    - **どの仮説（H-xx）を確かめる・支えるための FEAT か**（ひもづかない FEAT は作らない。仮説がなければ biz-canvas で先に登録）
    - **どのユーザーストーリー（US-xx, `user-stories.md`）のための FEAT か**（無ければ grill-me で聞いてから作る）
    - なぜ作るか・何ができるようになるか・やらないこと
@@ -23,6 +23,7 @@ FEAT は「1〜2週間のスプリントで、企画から設計・開発まで�
    - レビューに呼ぶクライアント（顧客）を**できるだけ多く**。コンセプト・デモの各段階で誰に見せるか（stakeholders.md・customers/interviews.md を参照）
 4. わからないことのうち着手前に答えが要るものは、調査Issue（type:research, タイムボックス付き）にする。
 5. GitHub: 親Issueを「[FEAT_<番号>] <名前>」にし、担当をアサイン、Status を「企画」に。本文に機能フォルダ（Drive）のパスを書く。
-   ブランチ名は `feat/FEAT_<番号>-<slug>`（作るのは開発・デモに入るとき）。
+   ブランチ名は `mock/FEAT_<番号>-<slug>`（企画が動くモックを作る。dev から切る）と `feat/FEAT_<番号>-<slug>`（エンジニアが清書する。dev から切る）。
 6. 担当の `members/<id>/now.md` に FEAT を追記する（触る場所も）。
-7. 1行で報告し、次の一手として feat-moc（ペライチmoc）を提案する。
+7. pm-check の「開発前チェック」を feature.md に書き、埋まっていない項目を todo にする（社内ルール・連携先・ユーザーストーリー・業務フロー・モックを当てる相手と期限）。
+8. 1行で報告し、次の一手として feat-moc（早い段階のペライチ moc → mock ブランチ）を提案する。**開発に入るのを急がない**: 開発前チェックがそろうまで feat ブランチは切らない。

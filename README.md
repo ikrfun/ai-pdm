@@ -42,13 +42,13 @@ CLAUDE.md                 Claude Code 用。AGENTS.md を読み込むだけ
 .claude/settings.json     SessionStart フック設定
 scripts/startup.sh        新しいワークスペースを立ち上げる（型の展開 → setup → agent 起動）
 scripts/update.sh         型だけを最新にする（PJの記録は触らない）
-scripts/hooks/pm-context.sh  全PJの局面・最終レビュー日・高リスク数を表示
+scripts/hooks/pm-context.sh  PJの局面・todo・FEAT・受付・高リスク数を表示
 docs/new-business.md      新規事業の方針・フレームワーク・事業ステージと出口条件
 docs/research.md          研究・技術検証PJの進め方・研究ステージと出口条件
 docs/pmbok8-quickref.md   6原則・7領域・5局面の要約とチェック項目
 docs/info-architecture.md 情報の置き場所（Drive / GitHub）
 templates/                憲章・計画・週次・リスク・課題・決定・関係者・振り返り
-projects/<slug>/          PJごとのフォルダ（_example を参照）
+projects/<slug>/          このワークスペースのPJ（1つだけ。_example はサンプル）
 projects/<slug>/strategy/  リーンキャンバス・市場・競合・ポジショニング・SWOT・moat・グロース
 projects/<slug>/hypotheses.md  仮説台帳
 projects/<slug>/rubric.md      評価軸（ルーブリック・スコアラー）。AI が施策を採点する物差し
@@ -60,7 +60,7 @@ projects/<slug>/research/  （研究PJ）研究課題と仮説・評価指標と
 projects/<slug>/features/FEAT_xxx-<名前>/  機能ごとのフォルダ（企画・moc・レビュー記録・リリース後の意見）
 feedback/lessons.md        型への学び。ここから型が育つ
 harness/CHANGELOG.md      型の変更履歴
-settings/projects.csv     PJの一覧と関連リンク（GitHub Project・リポジトリ・Meetフォルダ）
+settings/projects.csv     このPJの関連リンク（GitHub Project・リポジトリ・Meetフォルダ）
 settings/members.csv      メンバー一覧（メンバー管理シートから自動生成）
 members/<id>/              個人領域: personal.md（好み）, now.md（いまやっていること）, log/（作業ログ）, machines/（PC固有設定・絶対パス）
 tools/apps-script/        メンバー管理シート用の Apps Script
@@ -73,7 +73,7 @@ tools/apps-script/        メンバー管理シート用の Apps Script
 
 ## 設定の持ち方（全体共通＋個人）
 - 全体ルール: AGENTS.md / PJルール: projects/<slug>/project.md / 個人: members/<id>/personal.md
-- メンバーの追加は Google スプレッドシート「pm-harness メンバー」に1行足すだけ。Apps Script が個人領域を作り、members.csv を書き出す（設定は `tools/apps-script/README.md`）。
+- メンバーの追加は Google スプレッドシート「<PJ> メンバー」に1行足すだけ。Apps Script が個人領域を作り、members.csv を書き出す（設定は `tools/apps-script/README.md`）。
 - 各PCで `export PM_MEMBER=<id>` と `export PM_MACHINE=<PC名>` を設定すると、エージェントが起動時にその人の個人設定とPC設定を読み、他メンバーの作業中の内容と突き合わせてコンフリクトを知らせる。
 - 個人領域の目的は、ローカルにだけある情報をなくすこと、チームの「いま」を見えるようにすること、PC固有の設定・絶対パスを共有部分から切り分けること（`members/README.md`）。
 
@@ -108,12 +108,12 @@ Claude Code では `scripts/hooks/harness-guard.sh` が変更を自動で止め�
 | gas-deploy | メンバー管理シート（Apps Script）を clasp で作成・更新 | 準備 |
 
 ## 型が育つループ
-1. 各PJで pm-weekly を回し、区切りで pm-retro を行う
+1. PJで pm-weekly を回し、区切りで pm-retro を行う
 2. 型への学びが `feedback/lessons.md` にたまる
 3. 同じ学びが2回出たら、エージェントがスキル等の修正案を出す → 人が `.harness-unlock` を置いて反映 → CHANGELOG に記録
 
 ## セットアップの詳細（エージェントが代わりにやる内容）
-1. このフォルダを Google Drive 上の好きな場所に置く（例: `マイドライブ/pm-harness`）。
+1. このフォルダを Google Drive 上の好きな場所に置く（例: `マイドライブ/my-app-ai-pdm`）。
 2. ターミナルで `cd` して `chmod +x scripts/*.sh scripts/hooks/*.sh` を実行（Driveを経由すると実行権限が外れることがある）。
 3. `~/.zshrc` に `export PM_MEMBER=<自分のid>`、`export PM_MACHINE=<このPCの名前>`、`export PM_ROOT="<このフォルダの絶対パス>"` を追加する。
 4. Claude Code / Codex / Kiro をこのフォルダで起動し、「pm-coach」や「新しいPJを始めたい」と話しかける。

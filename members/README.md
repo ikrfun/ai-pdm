@@ -19,7 +19,7 @@ members/<id>/
 ```
 export PM_MEMBER=<自分のid>
 export PM_MACHINE=<このPCの名前>   # 例: my-mbp。未設定なら hostname -s
-export PM_ROOT="<pm-harness の絶対パス>"
+export PM_ROOT="<ワークスペースの絶対パス>"
 ```
 
 ## ルール

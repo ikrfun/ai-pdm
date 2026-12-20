@@ -1,8 +1,7 @@
 # ワークスペース設定
 
 - 名前: {{WORKSPACE}}
-- 種類: 1つのPJ専用 / 複数PJをまとめる
-- 主なPJ: {{SLUG}}
+- PJ: {{SLUG}}（1ワークスペース＝1PJ。別のPJは別のワークスペースを startup.sh で作る）
 - 作成日: YYYY-MM-DD / 作成者: {{OWNER}}
 - 型: harness/TEMPLATE_VERSION を参照（テンプレート ikrfun/ai-pdm）
 

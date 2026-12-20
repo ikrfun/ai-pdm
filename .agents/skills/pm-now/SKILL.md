@@ -18,7 +18,7 @@ description: 人間に頼まれなくても、作業が始まったとき・区�
 3. PJの決定事項は pm-decide、リスクは pm-risk へ。log は個人の記録、PJの記録は projects/ に置く。
 
 ## PC固有の設定を記録するとき（machines/ がなければ自分で作る）
-- `uname -a`、`sw_vers`、各ツールの `--version`、pm-harness と関連リポジトリのパスを調べて埋める。人間には結果を1行で伝えるだけ。
+- `uname -a`、`sw_vers`、各ツールの `--version`、ワークスペースと関連リポジトリのパスを調べて埋める。人間には結果を1行で伝えるだけ。
 - `machines/<マシン名>.md`（`$PM_MACHINE`、未設定なら `hostname -s`）に、絶対パス・ツールのバージョン・このPCだけの手順を書く。ひな形は `members/_template/machines/_example.md`。
 - 共有ファイルには絶対パスを書かず、`$PM_ROOT` や machines/ の「名前」（例: `repo:my-app`）で参照する。
 - APIキー・パスワードは書かない。

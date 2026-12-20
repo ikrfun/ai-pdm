@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# セッション開始時に、全プロジェクトの現在地を短く表示する（macOS標準bash 3.2でも動く書き方）。
+# セッション開始時に、このワークスペースのPJ（1ワークスペース＝1PJ）の現在地を短く表示する（macOS標準bash 3.2でも動く書き方）。
 # Claude Code: SessionStart フック。Codex/Kiro: 会話の最初に実行する（AGENTS.md 参照）。
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 cd "$ROOT" || exit 0
@@ -139,7 +139,7 @@ for dir in projects/*/; do
     fst="$(grep -m1 '^- 状態:' "$ff" | sed 's/^- 状態:[[:space:]]*//; s/[[:space:]]*<!--.*//')"
     case "$fst" in 完了*|見送り*|候補*) continue ;; esac
     fname="$(head -1 "$ff" | sed 's/^# *//')"
-    fown="$(grep -m1 '^- 担当:' "$ff" | sed 's/^- 担当:[[:space:]]*//')"
+    fown="$(grep -m1 '^- 担当' "$ff" | sed -E 's/^- 担当[^:：]*[:：][[:space:]]*//')"
     fend="$(grep -m1 '^- スプリント:' "$ff" | sed -E 's/.*〜[[:space:]]*([0-9-]+).*/\1/')"
     frev="$(grep -m1 '^- レビュー回数:' "$ff" | sed 's/^- レビュー回数:[[:space:]]*//')"
     late=""
@@ -147,8 +147,18 @@ for dir in projects/*/; do
       left=$(( ($(to_epoch "$fend") - now) / 86400 ))
       late=" / 残り${left}日"; [ "$left" -lt 0 ] && late=" / ⚠ スプリント終了から$(( -left ))日超過"
     fi
-    echo "    - ${fname}: ${fst} / 担当 ${fown:-未定}${late} / レビュー ${frev:-0}"
+    chk=""
+    case "$fst" in 清書*|最終レビュー*|開発*)
+      miss=$(sed -n '/^### 開発前チェック/,/^##/p' "$ff" | grep -c '^- \[ \]')
+      [ "$miss" -gt 0 ] && chk=" / ⚠ 開発前チェックが${miss}件未了のまま開発中（エージェントへ: pm-check で行動例つきで知らせる）" ;;
+    esac
+    echo "    - ${fname}: ${fst} / 担当 ${fown:-未定}${late} / レビュー ${frev:-0}${chk}"
   done
+  # 受付リスト（未対応の件数）
+  if [ -f "$dir/intake.md" ]; then
+    iopen=$(sed -n '/^## 受付/,/^## /p' "$dir/intake.md" | grep -E '^\| *IN-' | awk -F'|' '{gsub(/^ +| +$/,"",$11); if ($11=="" || $11=="未対応") n++} END {print n+0}')
+    [ "$iopen" -gt 0 ] && echo "    受付リスト: 未対応 ${iopen}件（機能の担当者の todo に出ている。機能のないものは週次の全員会議で判定）"
+  fi
 done
 [ "$found" -eq 0 ] && echo "- プロジェクトはまだありません。pm-start で立ち上げられます。"
 # projects.csv にあるのにフォルダがないPJを知らせる
