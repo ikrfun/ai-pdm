@@ -1,15 +1,34 @@
-# ai-pdm — 新規事業のための、AIと進めるプロジェクト管理テンプレート（PMBOK第8版ベース）
+# ai-pdm — AIと進めるプロジェクト管理のテンプレート（新規事業向け・PMBOK第8版ベース）
 
 **ルールに従うのはAIエージェント。人間は決めることと、発想することだけ。**
-**クライアントのレビューをできるだけ多く入れ、事業価値の検証を高速に回す。**
-研究・技術検証のPJ（技術や手法が本当に効くかを確かめる）にも、別の型で対応しています（docs/research.md）。
-人間がいつもの言葉で話すと、エージェントがPMBOKの型に沿って整理し、正しいフォーマット・正しい場所に記録していきます。
-Claude Code / Codex / Kiro で共通に使えます。
 
-- このリポジトリ（`ikrfun/ai-pdm`, 公開）は **全PJ共通のテンプレート**。PJの記録は入れません。
-- PJごとに Google Drive に **ワークスペース**（例: `マイドライブ/my-app-ai-pdm`）を作り、そこに型を展開して使います。
+人間がいつもの言葉で話すと、エージェント（Claude Code / Codex / Kiro）がPMBOK第8版の型に沿って整理し、正しい書式・正しい場所に記録します。
+新規事業では、クライアントのレビューをできるだけ多く入れて、事業価値の検証を速く回すことを重視しています。研究・技術検証のPJにも別の型で対応しています。
 
-## 人間がやること（これだけ）
+- このリポジトリは**全PJ共通のテンプレート**です。PJの記録・個人の設定は入れません。
+- **1つのPJにつき1つのワークスペース**（Google Drive のフォルダ）を作り、そこに型を展開して使います。メンバー表・todo・受付リスト・dashboard はワークスペースに1つずつです。
+- 人間は PM（決める人）、AI は PMO（整理・記録・提案する人）です。AI は提案しますが、決めません。
+
+## できること
+
+| こと | 中身 |
+|---|---|
+| 立ち上げ | 目的・メンバー・KPI（定量／定性と測り方）・定例・置き場所を対話で聞いて、憲章を作る |
+| 現在地がわかる | **dashboard**（Apps Script の Web ページ）に、目的・KGI/KPI・ステージ・この先のタスク（暫定）・AIのおすすめ施策・課題と仮説を1画面で出す。朝会で開く想定 |
+| 人のタスク | **todo**: タイトル・内容・完了条件・着手日・期限・担当・状態・備考。管理者1名が作って割り振り、担当者は自分の領域だけを更新する（同時に編集しても壊れない）。スプレッドシートにも写る |
+| クライアントの声 | **受付リスト**: 会議の文字起こしから、要望・不具合を「いまの動き／期待する動き」の形で下書き。機能にひもづけて、その機能の担当者が判定し、決まったものだけ GitHub Issue にする |
+| 仕様を言葉にする | **grill-me**: 人を質問攻めにして、ユースケース・ユーザーストーリー・受け入れ条件を聞き出す |
+| 機能開発 | **FEAT**（1〜2週間で企画から開発まで）。開発前チェック → 企画が mock ブランチで機能を保証 → エンジニアが feat ブランチに清書してコードを保証 → 最終レビュー → リリース |
+| 見落としを防ぐ | **見落としチェック**: 作業中・todo の整理中・週次に、「クライアントに聞く前に実装しようとしている」「チームのレビューがない」「要件が思い込みかも」などを、行動例つきで知らせる |
+| 施策を回す | **評価軸（ルーブリック）**で施策を毎回同じ物差しで採点し、AI がおすすめの施策を出す。人は採用・見送りと、結果からの洞察を担う（human on the loop） |
+| 記録と振り返り | 決定ログ・リスク・週次レビュー・振り返り。型への学びがたまると、型の修正案が出る |
+
+### PJの種類
+- **新規事業**（既定）: 事業ステージ（アイデア → 課題の検証 → 解決策の検証 → 市場適合 → 拡大）で現在地を示し、仮説をどれだけ早く確かめたかで進み具合を測る。リーンキャンバス・市場選定・競合・ポジショニング・SWOT・moat・グロース戦略のひな形つき（`docs/new-business.md`）。
+- **研究・技術検証**: 研究ステージ（探索 → 仮説検証 → 有効性確認 → 統合・実用化 → まとめ・終了）。研究課題・ベースライン・実験・文献で進める（`docs/research.md`）。
+
+## はじめかた（人間がやること）
+
 **新しいPJを始めるとき**
 1. Google Drive に空のフォルダを作る（例: `my-app-ai-pdm`）。
 2. ターミナルでそのフォルダに移動し、次の2行を貼る:
@@ -17,109 +36,99 @@ Claude Code / Codex / Kiro で共通に使えます。
    gh repo clone ikrfun/ai-pdm "$HOME/.cache/ai-pdm-template" -- --depth 1 2>/dev/null || git -C "$HOME/.cache/ai-pdm-template" pull --ff-only
    bash "$HOME/.cache/ai-pdm-template/scripts/startup.sh" "$PWD"
    ```
-3. coding agent が起動して、PJ名や目的・メンバー・KPIなどを質問してくるので、答える。
-   環境変数の設定、PCの設定の記録、GitHub やメンバー管理シートの準備は、エージェントが確認をとって代わりにやります（ログインや許可のボタンだけ頼まれます）。
+3. エージェントが起動して、PJ名・種類・目的・メンバー・KPI などを質問してくるので答える。
+   環境変数の設定、GitHub やメンバー管理シートの準備は、エージェントが確認をとってから代わりにやります。人に頼まれるのは、ログインと許可のボタンだけです。
 
 **ふだん**
-- 思ったことを、そのまま話す。「この事業って成り立つ？」「競合どこ？」「クライアントに見せたら〜って言われた」「ピボットすべき？」「動画のPJを始めたい」「今週の進捗まとめて」「API代が心配」「やっぱり縦動画だけにする」「定例のメモ渡すね」など。
+- 思ったことを、そのまま話す。「今日やることは？」「クライアントに見せたら〜と言われた」「これ終わった」「〇〇さんに振って」「この機能を作りたい」「質問攻めにして」「定例のメモ渡すね」「やっぱり〜はやめる」など。
 - エージェントが聞いてきたら、選ぶ・決める・答える。
-- スキル名、ファイルの場所、書き方は覚えなくてよい。
+- スキル名・ファイルの場所・書き方は覚えなくてよい。
 
 **たまに**
-- エージェントが型の修正を提案してきたら、OKするかどうか決める（テンプレートへの PR になります）。
-- 型を最新にしたいとき: ワークスペースで `bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "$PWD"`（先に `git -C "$HOME/.cache/ai-pdm-template" pull --ff-only`）。PJの記録は上書きされません。
+- エージェントが型の修正を提案してきたら、OKするか決める（このリポジトリへの PR になります）。
+- 型を最新にする: `git -C "$HOME/.cache/ai-pdm-template" pull --ff-only` のあと、ワークスペースで `bash "$HOME/.cache/ai-pdm-template/scripts/update.sh" "$PWD"`。PJの記録・個人領域・設定は上書きされません。
 
 ---
-以下はエージェントと、型を作り直す人のための資料です。
+以下は、エージェントと、型を直す人のための資料です。
 
 ## 構成
 ```
-AGENTS.md                 共通ルール（全エージェントが最初に読む）
-CLAUDE.md                 Claude Code 用。AGENTS.md を読み込むだけ
-.kiro/steering/           Kiro 用。AGENTS.md を常時読み込む
-.agents/skills/           スキルの正本（Codex 等が読む）
-.claude/skills/           Claude Code 用のコピー（scripts/sync-skills.sh で同期）
-.claude/settings.json     SessionStart フック設定
-scripts/startup.sh        新しいワークスペースを立ち上げる（型の展開 → setup → agent 起動）
-scripts/update.sh         型だけを最新にする（PJの記録は触らない）
-scripts/hooks/pm-context.sh  PJの局面・todo・FEAT・受付・高リスク数を表示
-docs/new-business.md      新規事業の方針・フレームワーク・事業ステージと出口条件
-docs/research.md          研究・技術検証PJの進め方・研究ステージと出口条件
-docs/pmbok8-quickref.md   6原則・7領域・5局面の要約とチェック項目
-docs/info-architecture.md 情報の置き場所（Drive / GitHub）
-templates/                憲章・計画・週次・リスク・課題・決定・関係者・振り返り
-projects/<slug>/          このワークスペースのPJ（1つだけ。_example はサンプル）
-projects/<slug>/strategy/  リーンキャンバス・市場・競合・ポジショニング・SWOT・moat・グロース
-projects/<slug>/hypotheses.md  仮説台帳
-projects/<slug>/rubric.md      評価軸（ルーブリック・スコアラー）。AI が施策を採点する物差し
-projects/<slug>/proposals.md   施策の一覧（AI のおすすめと結果）
-projects/<slug>/dashboard.md   dashboard の元データ
-projects/<slug>/todo.md        人のタスクと割り振り（管理者だけが書く）
-projects/<slug>/customers/ 顧客の声（インタビュー・クライアントレビューの索引）
-projects/<slug>/research/  （研究PJ）研究課題と仮説・評価指標とベースライン・実験（EXP_xxx）・文献
-projects/<slug>/features/FEAT_xxx-<名前>/  機能ごとのフォルダ（企画・moc・レビュー記録・リリース後の意見）
-feedback/lessons.md        型への学び。ここから型が育つ
-harness/CHANGELOG.md      型の変更履歴
-settings/projects.csv     このPJの関連リンク（GitHub Project・リポジトリ・Meetフォルダ）
-settings/members.csv      メンバー一覧（メンバー管理シートから自動生成）
-members/<id>/              個人領域: personal.md（好み）, now.md（いまやっていること）, log/（作業ログ）, machines/（PC固有設定・絶対パス）
-tools/apps-script/        メンバー管理シート用の Apps Script
+AGENTS.md                    全エージェント共通のルール（最初に読む）
+CLAUDE.md / .kiro/steering/  Claude Code / Kiro 用。AGENTS.md を読み込む
+.agents/skills/              スキルの正本（.claude/skills/ へは scripts/sync-skills.sh でコピー）
+scripts/startup.sh           新しいワークスペースを立ち上げる
+scripts/update.sh            型だけを最新にする
+scripts/todo.sh              全体の todo を表示（todo.md＋各メンバーの todo＋受付リスト）
+scripts/hooks/               pm-context.sh（起動時に現在地・todo・FEAT・受付を表示）
+                             harness-guard.sh（型と他人の領域、管理者以外の todo.md への書き込みを止める）
+                             log-reminder.sh（作業ログの書き忘れを知らせる）
+templates/                   憲章・計画・todo・受付リスト・ユーザーストーリー・FEAT・評価軸・施策 など
+docs/                        新規事業・研究・PMBOK8 の要約・情報の置き場所
+tools/apps-script/           メンバー管理シート・dashboard・todo／受付リストのシート（Apps Script）
+projects/_example/           サンプルのPJ
+
+（ワークスペースに展開すると、ここに PJ の記録ができる）
+projects/<slug>/project.md        憲章（種類・管理者・ステージ・KPI）
+projects/<slug>/dashboard.md      dashboard の元データ
+projects/<slug>/todo.md           タスクと割り振り（管理者だけが書く）
+projects/<slug>/intake.md         受付リスト（クライアントから聞いたこと）
+projects/<slug>/user-stories.md   ユースケース・ユーザーストーリー
+projects/<slug>/rubric.md         評価軸 / proposals.md 施策の一覧
+projects/<slug>/hypotheses.md     仮説台帳 / strategy/ 事業戦略 / customers/ 顧客の声
+projects/<slug>/research/         （研究PJ）研究課題・ベースライン・実験・文献
+projects/<slug>/features/FEAT_xxx-<名前>/  機能ごとのフォルダ（企画・開発前チェック・moc・レビュー・リリース後の意見）
+members/<id>/                     個人領域: personal.md, now.md, todo.md, log/, machines/
+settings/                         このPJのリンク（projects.csv）、メンバー一覧（members.csv、シートから自動生成）
+feedback/lessons.md               型への学び
 ```
 
 ## 情報の置き場所
-- PJ管理と会議の記録（Meetの文字起こし・メモ・録画）→ **Google Drive**
+- PJ管理と会議の記録（Meet の文字起こし・メモ・録画）→ **Google Drive**（ワークスペース）
 - 開発・調査タスク → **GitHub Projects / Issues**
-詳しくは `docs/info-architecture.md`。GitHub 側の準備は `templates/github/README.md`。
+- 1つの情報は1か所に置き、ほかにはリンクだけを置く。詳しくは `docs/info-architecture.md`、GitHub 側の準備は `templates/github/README.md`。
 
-## 設定の持ち方（全体共通＋個人）
-- 全体ルール: AGENTS.md / PJルール: projects/<slug>/project.md / 個人: members/<id>/personal.md
-- メンバーの追加は Google スプレッドシート「<PJ> メンバー」に1行足すだけ。Apps Script が個人領域を作り、members.csv を書き出す（設定は `tools/apps-script/README.md`）。
-- 各PCで `export PM_MEMBER=<id>` と `export PM_MACHINE=<PC名>` を設定すると、エージェントが起動時にその人の個人設定とPC設定を読み、他メンバーの作業中の内容と突き合わせてコンフリクトを知らせる。
-- 個人領域の目的は、ローカルにだけある情報をなくすこと、チームの「いま」を見えるようにすること、PC固有の設定・絶対パスを共有部分から切り分けること（`members/README.md`）。
+## 1つのファイルは1人が書く
+同時に何人が使っても壊れないように、ファイルごとに書く人を決めています。
+- `projects/<slug>/todo.md`: 管理者（憲章の「管理者」、1名だけ）
+- `members/<id>/`: 本人だけ
+- dashboard・todo シート・受付リストのシート: Apps Script が Drive の md から自動で作る（人は見るだけ）
+
+## メンバー管理シート
+- スプレッドシート「<PJ> メンバー」が、そのPJのメンバー表です。1行足すと、Apps Script が個人領域を作り、`settings/members.csv` を書き出します。
+- role に「管理者」と書けるのは1名だけです。憲章の管理者と食い違うと警告します。
+- 作成・更新はエージェントが clasp で行います（`.agents/skills/gas-deploy`、`tools/apps-script/README.md`）。
 
 ## ハーネス（触っちゃいけないフォルダ）
-`AGENTS.md` `CLAUDE.md` `.agents/` `.claude/` `.kiro/` `templates/` `scripts/` `docs/` `harness/` は型そのものです。
-AIが書いてよいのは `projects/` と `feedback/` だけです。
-Claude Code では `scripts/hooks/harness-guard.sh` が変更を自動で止めます。
-型を直すときは、人がリポジトリ直下に空ファイル `.harness-unlock` を置き、終わったら消してください（`touch .harness-unlock` / `rm .harness-unlock`）。
+`AGENTS.md` `CLAUDE.md` `.agents/` `.claude/` `.kiro/` `templates/` `scripts/` `docs/` `harness/` `tools/` は型そのものです。
+エージェントが書いてよいのは、`projects/`、`feedback/`、`settings/projects.csv`、作業者本人の `members/<id>/` だけです。
+型を直すときは、人がワークスペースの直下に空ファイル `.harness-unlock` を置き、終わったら消します。
 
 ## スキル
-| スキル | 使うとき | 主な局面 |
-|---|---|---|
-| biz-canvas | リーンキャンバスと仮説台帳（リスクの大きい仮説から） | アイデア〜 |
-| biz-market | 市場選定（TAM/SAM/SOM・ビーチヘッド）、競合分析、ポジショニングマップ | アイデア〜 |
-| biz-strategy | クロスSWOT、参入障壁（moat）、グロース戦略（北極星・AARRR・採算・ランウェイ） | 〜拡大 |
-| biz-validate | クライアントレビュー・インタビュー・実験で仮説を高速に検証 | いつでも |
-| biz-gate | 事業ステージの判定と、続ける・ピボット・撤退の判断 | 区切り |
-| ws-init | 新しいワークスペースの初期設定（startup.sh から起動） | 立ち上げ |
-| pm-coach | 迷った・次に何をすべきか | いつでも |
-| pm-now | 作業の開始・区切り・終了（いまやっていることの見える化、PC固有設定の記録） | いつでも |
-| pm-start | PJを始める（憲章づくり） | 立ち上げ |
-| pm-plan | 計画を立てる・見直す | 計画 |
-| pm-meeting | 会議後に Meet のメモを決定・リスク・Issue へ振り分け | 実行／監視・コントロール |
-| feat-plan | 機能（FEAT_xxx）の企画・採番・担当とスプリントの決定 | 実行 |
-| feat-moc | ペライチmocを作り、コンセプトの合意をとる | 実行 |
-| feat-review | ブランチでのデモ・レビューの反復、最終レビュー（コード品質） | 実行／監視・コントロール |
-| feat-release | リリース、リリース後の意見と修正、FEATの完了 | 実行／終結 |
-| pm-weekly | 週次レビュー・進捗まとめ（GitHub Projects から集計） | 実行／監視・コントロール |
-| pm-risk | 心配ごと・問題の登録と見直し | いつでも |
-| pm-decide | 決めた・変えたの記録（変更管理） | いつでも |
-| pm-retro | 振り返り・型の改善 | 終結・区切り |
-| gas-deploy | メンバー管理シート（Apps Script）を clasp で作成・更新 | 準備 |
+| スキル | 使うとき |
+|---|---|
+| ws-init | 新しいワークスペースの初期設定（startup.sh から起動） |
+| pm-start | PJの立ち上げ（憲章づくり）。すでにPJがあれば新しいワークスペースを案内 |
+| grill-me | 質問攻めで仕様・ユースケース・ユーザーストーリーを聞き出す |
+| pm-dashboard | dashboard の元データを最新にする |
+| pm-todo | 人のタスクを足す・割り振る・終える |
+| pm-intake | クライアントの声を受付リストに入れ、判定と Issue 化まで運ぶ |
+| pm-check | 見落としを、行動例つきで随時知らせる。開発前チェック |
+| feat-plan / feat-moc / feat-review / feat-release | 機能の企画 → moc・mock ブランチ → 清書とレビュー → リリース |
+| pm-rubric / pm-propose | 評価軸を決める／施策を立案・採点して、おすすめを出す |
+| biz-canvas / biz-market / biz-strategy / biz-validate / biz-gate | （新規事業）リーンキャンバス、市場と競合、戦略、仮説の検証、ステージの判定 |
+| res-question / res-experiment / res-next | （研究）研究課題と仮説、実験、次の一手 |
+| pm-plan / pm-meeting / pm-weekly / pm-risk / pm-decide / pm-retro | 計画、会議の記録、週次レビュー、リスク、決定、振り返り |
+| pm-now / pm-coach | 作業の見える化／迷ったとき |
+| gas-deploy | メンバー管理シート・dashboard の作成と更新（clasp） |
+
+`grill-me` は Matt Pocock さんの [mattpocock/skills](https://github.com/mattpocock/skills)（MIT License）の grill-me / grilling を参考にしています。
 
 ## 型が育つループ
-1. PJで pm-weekly を回し、区切りで pm-retro を行う
-2. 型への学びが `feedback/lessons.md` にたまる
-3. 同じ学びが2回出たら、エージェントがスキル等の修正案を出す → 人が `.harness-unlock` を置いて反映 → CHANGELOG に記録
+1. PJで使い、週次レビューと振り返りをする。
+2. 型への学びが `feedback/lessons.md` にたまる（見落としチェックの項目も、ここから増える）。
+3. 同じ学びが2回出たら、エージェントが修正案を出す → 人が承認 → このリポジトリへの PR → リリース → 各ワークスペースで `update.sh`。
+変更履歴は `harness/CHANGELOG.md`。
 
-## セットアップの詳細（エージェントが代わりにやる内容）
-1. このフォルダを Google Drive 上の好きな場所に置く（例: `マイドライブ/my-app-ai-pdm`）。
-2. ターミナルで `cd` して `chmod +x scripts/*.sh scripts/hooks/*.sh` を実行（Driveを経由すると実行権限が外れることがある）。
-3. `~/.zshrc` に `export PM_MEMBER=<自分のid>`、`export PM_MACHINE=<このPCの名前>`、`export PM_ROOT="<このフォルダの絶対パス>"` を追加する。
-4. Claude Code / Codex / Kiro をこのフォルダで起動し、「pm-coach」や「新しいPJを始めたい」と話しかける。
-5. スキルを編集したら `scripts/sync-skills.sh` で Claude 用にコピーする。
-
-### Gitについての注意
-Google Drive の同期フォルダ内で `.git` を使うと、同期の競合でリポジトリが壊れることがあります。
-おすすめは **GitHub（非公開）を正本にし、Drive は閲覧・Gemini連携用の置き場にする** 形です。
-Drive上でGitを使う場合は、1台のMacからだけ操作してください。
+## 注意
+- Google Drive の中に `.git` を置くと、同期の競合で壊れることがあります。ワークスペースは Git で管理せず、型の正本はこのリポジトリにしてください。
+- API キー・パスワード・口座情報は、Drive にもこのリポジトリにも置かず、各PCの環境変数やキーチェーンに置いてください。
