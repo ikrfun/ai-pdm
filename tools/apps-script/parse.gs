@@ -140,6 +140,24 @@ function parseIntake_(text) {
     .filter(x => x.id);
 }
 
+/**
+ * 見出し行の1マス目が head に一致する最初の表を {headers, rows} で返す（列は md のまま。列を足しても壊れない）。
+ * Docs で編集されたときのエスケープ（\| 以外の \x）は外す
+ */
+function tableByHead_(text, head) {
+  const lines = stripComments_(String(text || '').split(/\r?\n/));
+  const cells = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim().replace(/\\([^|])/g, '$1'));
+  const i = lines.findIndex(l => /^\s*\|/.test(l) && cells(l)[0] === head);
+  if (i < 0) return { headers: [], rows: [] };
+  const headers = cells(lines[i]);
+  const rows = [];
+  for (let j = i + 2; j < lines.length && /^\s*\|/.test(lines[j]); j++) {
+    const r = cells(lines[j]);
+    if (r.some(c => c !== '')) rows.push(headers.map((_, k) => r[k] || ''));
+  }
+  return { headers, rows };
+}
+
 /** feature.md から {id, name, owner}（owner は先頭の id だけ） */
 function parseFeature_(text) {
   text = String(text || '');
@@ -209,5 +227,5 @@ function normalizePath_(base, rel) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
+  module.exports = { tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
 }

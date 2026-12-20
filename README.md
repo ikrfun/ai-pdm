@@ -64,7 +64,7 @@ scripts/hooks/               pm-context.sh（起動時に現在地・todo・FEAT
                              log-reminder.sh（作業ログの書き忘れを知らせる）
 templates/                   憲章・計画・todo・受付リスト・ユーザーストーリー・FEAT・評価軸・施策 など
 docs/                        新規事業・研究・PMBOK8 の要約・情報の置き場所
-tools/apps-script/           メンバー管理シート・dashboard・todo／受付リストのシート（Apps Script）
+tools/apps-script/           メンバー管理シート・dashboard・todo／受付リスト／仮説台帳／レビュー記録のシート（Apps Script）
 projects/_example/           サンプルのPJ
 
 （ワークスペースに展開すると、ここに PJ の記録ができる）
