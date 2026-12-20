@@ -1,0 +1,33 @@
+name: 調査タスク
+description: 技術調査・比較検討・検証など、答えを出すための作業
+title: "[research] "
+labels: ["type:research"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: 答えたい問い
+      placeholder: "例: ローカルLLMで動画のシナリオ生成は実用になるか？"
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: この調査で決めること（結果をどの判断に使うか）
+    validations:
+      required: true
+  - type: input
+    id: timebox
+    attributes:
+      label: タイムボックス（使ってよい時間）
+      placeholder: "例: 4時間"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 成果物（結論の置き場所。レポートは Drive の projects/<slug>/files/ へ）
+  - type: input
+    id: source
+    attributes:
+      label: 出どころ（会議メモのURL / 決定ID など）

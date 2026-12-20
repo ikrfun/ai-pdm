@@ -1,0 +1,7 @@
+.claude/
+.harness-unlock
+projects/*/files/
+*.gdoc
+*.gsheet
+*.gslides
+.DS_Store

@@ -1,0 +1,26 @@
+name: 開発タスク
+description: 実装・修正・設定などの開発作業
+title: "[dev] "
+labels: ["type:dev"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目的（なぜやるか・どのKPIに効くか）
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了条件
+      placeholder: "- [ ] テストが通る\n- [ ] ドキュメント更新"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 出どころ（会議メモのURL / 決定ID など）
+  - type: textarea
+    id: notes
+    attributes:
+      label: メモ

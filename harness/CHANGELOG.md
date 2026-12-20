@@ -1,0 +1,11 @@
+# 型の変更履歴
+
+- 2026-12-20 初版: AGENTS.md、7スキル（pm-coach/start/plan/weekly/risk/decide/retro）、テンプレート、SessionStartフックを作成
+- 2026-12-20 v2: 憲章を「目的・メンバー・KPI（定量/定性×測定環境・測定方法）・定例会議・repo」構成に変更。ハーネス保護フック（harness-guard.sh）を追加し、型への学びを feedback/lessons.md へ移動
+- 2026-12-20 v3: 情報の置き場所を分担（PJ管理・会議記録＝Google Drive、開発/調査タスク＝GitHub Projects）。pm-meeting スキル、meetings.md 索引、GitHub Issue テンプレート（dev/research）を追加。pm-weekly は GitHub Projects から集計
+- 2026-12-20 v4: 設定の持ち方を追加（settings/projects.csv, members.csv, members/<id>/personal.md）。メンバー管理シート＋Apps Scriptで個人領域を自動作成。起動時フックで個人設定を読み込み、他人の個人領域への書き込みを禁止
+- 2026-12-20 v5: 個人領域に now.md（いまやっていること）・log/・machines/（PC固有設定・絶対パス）を追加。起動時に他メンバーの作業と突き合わせてコンフリクトを警告。共有部分への絶対パスの書き込みをフックで禁止。pm-now スキル追加
+- 2026-12-20 v6: 「ルールに従うのはエージェント、人間は決めて発想するだけ」を最上位方針に。AGENTS.md を再構成（会話から自動でスキルを選び記録、記録の可否は聞かず1行報告、⚠は自分で直す）。フックのメッセージをエージェント向けに変更。Stopフック（作業ログの自動記録）追加。README冒頭に「人間がやること」
+- 2026-12-20 v7: gas-deploy スキル追加（clasp でメンバー管理シートを作成・デプロイ。人の手順は API有効化・clasp login の許可・初回の権限許可だけ）。Apps Script はシートのあるフォルダを自動で使う。scripts/setup.sh 追加
+- 2026-12-20 v8: 機能（FEAT_xxx）単位の進め方を追加。FEATフォルダ（企画ペライチ・moc・レビュー記録・リリース後の意見）、feat-plan / feat-moc / feat-review / feat-release、評価軸＝リリースまでのレビュー回数と質。GitHub は親Issue＋ブランチ feat/FEAT_xxx-*＋Draft PR。起動時表示に進行中FEATを追加
+- 2026-12-20 v9: テンプレート化。ikrfun/ai-pdm（公開）を型の正本にし、PJごとの Drive ワークスペースへ scripts/startup.sh で展開（agent が起動して ws-init で聞き取り）、scripts/update.sh で型だけ更新。型の改善はテンプレートへの PR

@@ -1,0 +1,25 @@
+name: 機能（FEAT）
+description: 1〜2週間のスプリントで企画から開発までやる機能。調査・開発タスクはこのIssueの子Issueにする
+title: "[FEAT_xxx] "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: 何ができるようになるか
+      placeholder: "<誰>が<何>できるようにする。そうすると<どのKPI>が良くなる"
+    validations:
+      required: true
+  - type: input
+    id: folder
+    attributes:
+      label: 機能フォルダ（Google Drive の projects/<slug>/features/FEAT_xxx-<slug>/）
+  - type: input
+    id: branch
+    attributes:
+      label: ブランチ
+      placeholder: "feat/FEAT_xxx-<slug>"
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 受け入れ条件（リリースしてよい条件）

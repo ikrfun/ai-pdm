@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# セッション開始時に、全プロジェクトの現在地を短く表示する（macOS標準bash 3.2でも動く書き方）。
+# Claude Code: SessionStart フック。Codex/Kiro: 会話の最初に実行する（AGENTS.md 参照）。
+ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
+cd "$ROOT" || exit 0
+
+to_epoch() {  # YYYY-MM-DD -> epoch秒（macOS / Linux 両対応）
+  date -j -f %Y-%m-%d "$1" +%s 2>/dev/null || date -d "$1" +%s 2>/dev/null
+}
+today="$(date +%Y-%m-%d)"
+now="$(to_epoch "$today")"
+
+# --- ワークスペースの初期設定がまだなら ws-init を促す ---
+if [ ! -f settings/workspace.md ]; then
+  echo "## ワークスペース未設定"
+  echo "（エージェントへ）settings/workspace.md がない。ws-init スキルの手順で、人間に質問しながら初期設定を進めること。"
+  echo
+else
+  echo "## ワークスペース: $(grep -m1 '^- 名前:' settings/workspace.md | sed 's/^- 名前:[[:space:]]*//') / 型 $(cat harness/TEMPLATE_VERSION 2>/dev/null || echo 版不明)"
+  echo
+fi
+
+# --- 誰が作業しているか（個人設定の読み込み） ---
+if [ -z "$PM_MEMBER" ]; then
+  echo "## メンバー未設定"
+  echo "（エージェントへ）PM_MEMBER が未設定。人間に settings/members.csv のどの id か聞き、~/.zshrc への export PM_MEMBER=<id> の追記を提案すること。"
+elif [ -f "members/$PM_MEMBER/personal.md" ]; then
+  echo "## 作業者: $PM_MEMBER（以下の個人設定を、全体ルールとPJルールの範囲内で反映すること）"
+  cat "members/$PM_MEMBER/personal.md"
+else
+  echo "## 作業者: $PM_MEMBER"
+  echo "（エージェントへ）members/$PM_MEMBER/personal.md がない。人間に「メンバー管理シートに自分の行を足す」ことだけ頼むこと（Driveの同期待ちの可能性もある）。"
+fi
+echo
+
+# --- このPCの設定（絶対パスなどPC固有の情報） ---
+machine="${PM_MACHINE:-$(hostname -s 2>/dev/null)}"
+if [ -n "$PM_MEMBER" ]; then
+  mfile="members/$PM_MEMBER/machines/$machine.md"
+  if [ -f "$mfile" ]; then
+    echo "## このPC: $machine（絶対パスやPC固有の設定は $mfile を参照すること）"
+    sed -n '/^## パス/,/^## ツール/p' "$mfile" | grep '^|' 
+  else
+    echo "## このPC: $machine"
+    echo "（エージェントへ）$mfile がない。pm-now の手順で環境を調べて自分で作ること。"
+  fi
+  echo
+fi
+
+# --- チームのいま（コンフリクトの早期発見） ---
+rows() {  # now.md の作業行を「PJ<TAB>作業<TAB>Issue<TAB>触る場所」で出す
+  [ -f "$1" ] || return 0
+  awk -F'|' '/^\|/ && $2 !~ /^ *PJ *$/ && $2 !~ /^ *-+ *$/ && $2 !~ /^ *$/ {
+    for(i=2;i<=6;i++){gsub(/^ +| +$/,"",$i)}; print $2"\t"$3"\t"$4"\t"$5 }' "$1"
+}
+mine="$( [ -n "$PM_MEMBER" ] && rows "members/$PM_MEMBER/now.md" )"
+echo "## チームのいま（members/*/now.md）"
+any=0
+for f in members/*/now.md; do
+  [ -f "$f" ] || continue
+  who="$(basename "$(dirname "$f")")"
+  case "$who" in _*) continue ;; esac
+  [ "$who" = "$PM_MEMBER" ] && continue
+  updated="$(grep -m1 '更新:' "$f" | sed 's/.*更新:[[:space:]]*//')"
+  rows "$f" | while IFS="$(printf '\t')" read -r pj work issue place; do
+    any=1
+    flag=""
+    if [ -n "$mine" ]; then
+      echo "$mine" | while IFS="$(printf '\t')" read -r mpj mwork missue mplace; do
+        if [ -n "$issue" ] && [ "$issue" = "$missue" ]; then echo "⚠ 同じIssue($issue)"; break; fi
+        if [ "$pj" = "$mpj" ]; then
+          for tok in $(echo "$place" | tr '、,/' '   '); do
+            case " $(echo "$mplace" | tr '、,/' '   ') " in *" $tok "*) echo "⚠ 同じ場所($tok)"; break 2 ;; esac
+          done
+          echo "△ 同じPJ"; break
+        fi
+      done > /tmp/pm-flag.$$
+      flag="$(head -1 /tmp/pm-flag.$$)"; rm -f /tmp/pm-flag.$$
+    fi
+    echo "- $who: [$pj] $work ${issue:+($issue)} 触る場所: ${place:-未記入}（更新 ${updated:-不明}） $flag"
+  done
+done
+echo "（エージェントへ）⚠ がある作業に入る前に、人間に相手との調整を勧めること。作業を始めたら自分の now.md を更新すること。"
+echo
+
+echo "## PM現在地（$today）"
+found=0
+for dir in projects/*/; do
+  slug="$(basename "$dir")"
+  case "$slug" in _*) continue ;; esac
+  found=1
+  phase="$(grep -m1 '現在の局面:' "$dir/project.md" 2>/dev/null | sed 's/.*現在の局面:[[:space:]]*//; s/[[:space:]]*<!--.*//')"
+  last="$(ls "$dir"status/ 2>/dev/null | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort | tail -1 | cut -c1-10)"
+  if [ -n "$last" ]; then
+    days=$(( (now - $(to_epoch "$last")) / 86400 ))
+    stale=""; [ "$days" -gt 7 ] && stale=" ⚠ 週次レビューが${days}日空いている（エージェントへ: 会話の区切りで週次レビューを提案すること）"
+    status_txt="最終ステータス ${last}（${days}日前）${stale}"
+  else
+    status_txt="ステータス記録なし"
+  fi
+  high=$(grep -E '^\| *R-' "$dir/registers/risks.md" 2>/dev/null | grep '| *高 *|' | grep -vE 'クローズ|顕在化' | wc -l | tr -d ' ')
+  open_issues=$(grep -E '^\| *I-' "$dir/registers/issues.md" 2>/dev/null | grep -vE '完了|クローズ' | wc -l | tr -d ' ')
+  echo "- ${slug}: 局面=${phase:-不明} / ${status_txt} / 高リスク ${high:-0}件 / 未解決課題 ${open_issues:-0}件"
+  # 進行中の FEAT
+  for ff in "$dir"features/FEAT_*/feature.md; do
+    [ -f "$ff" ] || continue
+    fst="$(grep -m1 '^- 状態:' "$ff" | sed 's/^- 状態:[[:space:]]*//; s/[[:space:]]*<!--.*//')"
+    case "$fst" in 完了*|見送り*|候補*) continue ;; esac
+    fname="$(head -1 "$ff" | sed 's/^# *//')"
+    fown="$(grep -m1 '^- 担当:' "$ff" | sed 's/^- 担当:[[:space:]]*//')"
+    fend="$(grep -m1 '^- スプリント:' "$ff" | sed -E 's/.*〜[[:space:]]*([0-9-]+).*/\1/')"
+    frev="$(grep -m1 '^- レビュー回数:' "$ff" | sed 's/^- レビュー回数:[[:space:]]*//')"
+    late=""
+    if printf '%s' "$fend" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+      left=$(( ($(to_epoch "$fend") - now) / 86400 ))
+      late=" / 残り${left}日"; [ "$left" -lt 0 ] && late=" / ⚠ スプリント終了から$(( -left ))日超過"
+    fi
+    echo "    - ${fname}: ${fst} / 担当 ${fown:-未定}${late} / レビュー ${frev:-0}"
+  done
+done
+[ "$found" -eq 0 ] && echo "- プロジェクトはまだありません。pm-start で立ち上げられます。"
+# projects.csv にあるのにフォルダがないPJを知らせる
+if [ -f settings/projects.csv ]; then
+  tail -n +2 settings/projects.csv | cut -d, -f1 | while read -r s; do
+    [ -n "$s" ] && [ ! -d "projects/$s" ] && echo "- ⚠ settings/projects.csv の $s に projects/$s/ がありません"
+  done
+fi
+
+exit 0
