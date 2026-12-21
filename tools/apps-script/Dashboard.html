@@ -173,7 +173,7 @@ if (!D.dash) {
 
   const r = D.rubric || { scorers: [] };
   $("rubric").innerHTML = r.scorers.length
-    ? `<summary>評価軸 ${r.scorers.length}つ</summary><ul>${r.scorers.map(x => `<li title="${esc(x.what)}">${named(x.name)}　合格 ${esc(x.pass)}・重み ${esc(x.weight)}</li>`).join('')}</ul><div>${link('評価軸の詳細', D.rubricUrl)}</div>`
+    ? `<summary>評価軸 ${r.scorers.length}つ${r.version ? '（' + esc(r.version) + '）' : ''}</summary><ul>${r.scorers.map(x => `<li title="${esc(x.what)}">${named(x.name)}　合格 ${esc(x.pass)}・重み ${esc(x.weight)}</li>`).join('')}</ul><div>${link('評価軸の詳細', D.rubricUrl)}</div>`
     : '<summary>評価軸はまだありません</summary>エージェントに「評価軸を決めよう」と頼んでください。';
 
   let sel = p.now >= 0 ? p.now : 0;
