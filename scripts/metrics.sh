@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 記録から指標を数えて表示する（AI の判断を入れない。Apps Script の countMetrics_ と同じ規則）。
-#   施策・機能・レビュー・リリース後の意見・受付・仮説・実験・todo の件数と、ルーブリックの版。
+#   施策・機能・レビュー・リリース後の意見・受付・仮説・実験・todo の件数、ルーブリックの版、GitHub の直近7日の閉じた Issue・マージした PR。
 #   毎日の推移は Apps Script が settings/metrics.csv とシートの「指標の推移」タブにためる。
 # 使い方: scripts/metrics.sh [slug]（slug を省くとワークスペースのPJ）
 #   出力: 指標<TAB>値
@@ -54,8 +54,23 @@ td="$("$(dirname "$0")/todo.sh" "$slug" 2>/dev/null)"
 topen="$(printf '%s\n' "$td" | grep -c .)"
 tover="$(printf '%s\n' "$td" | awk -F'\t' -v t="$today" '$1 ~ /^[0-9]{4}-/ && $1 < t' | grep -c .)"
 
+# GitHub の直近7日（settings/projects.csv の repos 列。gh があれば gh、無ければ公開 API。数えられなければ空）
+repos="$(awk -F',' -v s="$slug" 'NR==1 { for (i=1;i<=NF;i++) if ($i=="repos") k=i; next } k && $1==s { print $k }' "$ROOT/settings/projects.csv" 2>/dev/null \
+  | tr ' ;' '\n\n' | sed -nE 's#.*github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+[A-Za-z0-9_-]).*#repo:\1#p' | sed 's/\.git$//' | tr '\n' ' ')"
+since="$(date -v-7d +%Y-%m-%d 2>/dev/null || date -d '7 days ago' +%Y-%m-%d)"
+ghcount() {
+  [ -n "$repos" ] || return 0
+  q="$repos$1"
+  if command -v gh >/dev/null 2>&1 && gh api -X GET search/issues -f q="$q" -f per_page=1 --jq .total_count 2>/dev/null; then return 0; fi
+  command -v curl >/dev/null 2>&1 || return 0
+  curl -fsG https://api.github.com/search/issues --data-urlencode "q=$q" --data-urlencode per_page=1 2>/dev/null | sed -nE 's/^ *"total_count": *([0-9]+).*/\1/p'
+}
+gissues="$(ghcount "is:issue is:closed closed:>=$since")"
+gprs="$(ghcount "is:pr is:merged merged:>=$since")"
+
 printf '%s\t%s\n' \
   'ルーブリック版' "$ver" '施策（提案中）' "$popen" '施策（採用後）' "$padopt" \
   '機能（リリース済み）' "$rel" 'レビュー回数' "$rev" 'リリース後の意見' "$fb" \
   '受付（未対応）' "$iopen" '受付（全件）' "$itotal" '仮説（判定済み）' "$hdec" '仮説（全件）' "$htotal" \
-  '実験（完了）' "$edone" 'todo（未完了）' "$topen" 'todo（期限切れ）' "$tover"
+  '実験（完了）' "$edone" 'todo（未完了）' "$topen" 'todo（期限切れ）' "$tover" \
+  '閉じた Issue（直近7日）' "$gissues" 'マージした PR（直近7日）' "$gprs"

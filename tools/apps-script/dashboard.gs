@@ -217,6 +217,7 @@ function syncMetrics_(root, projectsDir, ss, today, todoBySlug) {
   const settingsDir = child_(root, 'settings', true);
   let csv = readText_(settingsDir, 'metrics.csv');
   const manual = { headers: [], rows: [] };
+  const projectsCsv = readText_(settingsDir, 'projects.csv');
   const states = (text, head) => {
     const t = tableByHead_(text, head);
     const k = t.headers.indexOf('状態');
@@ -244,7 +245,8 @@ function syncMetrics_(root, projectsDir, ss, today, todoBySlug) {
       intake: parseIntake_(readText_(pjDir, 'intake.md')),
       hyps: states(readText_(pjDir, 'hypotheses.md'), 'ID'),
       experiments: states(readText_(child_(pjDir, 'research', false), 'experiments.md'), 'ID'),
-      todo: (todoBySlug[slug] || []).filter(t => t.state !== '完了' && t.state !== '見送り')
+      todo: (todoBySlug[slug] || []).filter(t => t.state !== '完了' && t.state !== '見送り'),
+      github: githubCounts_(reposOf_(projectsCsv, slug), today)
     });
     csv = upsertMetricsCsv_(csv, today, slug, values);
     const m = tableByHead_(readText_(pjDir, 'metrics.md'), '日付');
@@ -262,6 +264,29 @@ function syncMetrics_(root, projectsDir, ss, today, todoBySlug) {
     rows: lines.map(l => l.split(',').map(c => c.replace(/^"|"$/g, '')))
   });
   writeTab_(ss, '指標（人が入れる）', manual);
+}
+
+/**
+ * GitHub の直近7日の「閉じた Issue」「マージした PR」の数（settings/projects.csv の repos 列のリポジトリ）。
+ * 公開リポジトリは設定なしで数える。非公開はスクリプトのプロパティ GITHUB_TOKEN（読み取り専用）があれば数える。数えられなければ空
+ */
+function githubCounts_(repos, today) {
+  if (!repos.length) return {};
+  const since = Utilities.formatDate(new Date(new Date(today + 'T00:00:00+09:00').getTime() - 7 * 86400000), 'Asia/Tokyo', 'yyyy-MM-dd');
+  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  const headers = { Accept: 'application/vnd.github+json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const count = q => {
+    const res = UrlFetchApp.fetch('https://api.github.com/search/issues?per_page=1&q=' + encodeURIComponent(q), { headers: headers, muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) throw new Error('GitHub ' + res.getResponseCode());
+    return JSON.parse(res.getContentText()).total_count;
+  };
+  try {
+    const r = repos.map(x => 'repo:' + x).join(' ');
+    return { issues: count(r + ' is:issue is:closed closed:>=' + since), prs: count(r + ' is:pr is:merged merged:>=' + since) };
+  } catch (e) {
+    return {};
+  }
 }
 
 function linkCells_(root, base, headers, row) {
