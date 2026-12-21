@@ -21,3 +21,5 @@
 - 2026-12-20 v18: 環境変数の名前を PM_ から AIPDM_ に変更（AIPDM_MEMBER / AIPDM_MACHINE / AIPDM_ROOT、スクリプトプロパティ AIPDM_HARNESS_FOLDER_ID）。古い名前でも動き、起動時にエージェントが書き換えを提案する
 - 2026-12-20 v19: このPCの初期設定スキル ai-pdm-setup（macOS・Windows）。起動時フックが scripts/setup-check.sh で環境変数などを調べ、未済ならエージェントが了承を得て設定する。docs/setup-windows.md、README に Windows の案内
 - 2026-12-20 v20: 使う人にコマンドを打たせない（D-27）。README のはじめかたを「エージェントに URL を渡して話しかける」だけにし、展開・初期設定・更新はエージェントが実行（startup.sh --no-launch、README の「エージェントへ」）。Windows の手順も同じ形に
+- 2026-12-20 v21: todo・受付リスト・仮説台帳などのシートへの反映を1時間ごとから10分ごとに（既存のトリガーは次の実行で自動で付け替え）
+- 2026-12-20 v22: シートの todo タブで本人が直した状態・備考を members/<id>/todo.md に書き戻す（onSheetEdit、D-28）。自動で作るタブには警告だけの保護。トリガーは次の syncTodo で自動で入る

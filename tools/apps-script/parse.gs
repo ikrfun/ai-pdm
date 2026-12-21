@@ -171,6 +171,42 @@ function tableByHead_(text, head) {
   return { headers, rows };
 }
 
+/**
+ * シートの todo タブで直した「状態・備考」を、本人の members/<id>/todo.md に書き戻した文章を返す（決定ログ D-28）。
+ * id があれば「割り振られたタスク」の行（無ければ足す）、無ければ「自分で足したタスク」をタイトルで探す。
+ * 状態を「対応中」にしたとき、着手日が空なら today を入れる。見つからなければ null
+ */
+function setMemberTodo_(text, t) {
+  const lines = String(text || '').split('\n');
+  const sec = name => {
+    const h = lines.findIndex(l => new RegExp('^##\\s+' + name).test(l));
+    if (h < 0) return null;
+    let i = h + 1; while (i < lines.length && !/^\s*\|/.test(lines[i]) && !/^##\s/.test(lines[i])) i++;
+    if (i >= lines.length || /^##\s/.test(lines[i])) return null;
+    let e = i + 2; while (e < lines.length && /^\s*\|/.test(lines[e])) e++;
+    return { head: i, end: e };
+  };
+  const cells = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const row = c => '| ' + c.join(' | ') + ' |';
+  const esc = v => String(v == null ? '' : v).replace(/\|/g, '／').replace(/\n/g, ' ');
+  const start = (old, state) => old || (state === '対応中' ? t.today : '');
+  if (t.id) {
+    const r = sec('割り振られたタスク'); if (!r) return null;
+    for (let i = r.head + 2; i < r.end; i++) {
+      const c = cells(lines[i]);
+      if (c[0] === t.id) { lines[i] = row([t.id, esc(t.state), start(c[2], t.state), esc(t.note)]); return lines.join('\n'); }
+    }
+    lines.splice(r.end, 0, row([t.id, esc(t.state), start('', t.state), esc(t.note)]));
+    return lines.join('\n');
+  }
+  const r = sec('自分で足したタスク'); if (!r) return null;
+  for (let i = r.head + 2; i < r.end; i++) {
+    const c = cells(lines[i]);
+    if (c[0] === t.title) { while (c.length < 8) c.push(''); c[5] = esc(t.state); c[6] = start(c[6], t.state); c[7] = esc(t.note); lines[i] = row(c); return lines.join('\n'); }
+  }
+  return null;
+}
+
 /** feature.md から {id, name, owner}（owner は先頭の id だけ） */
 function parseFeature_(text) {
   text = String(text || '');
@@ -240,5 +276,5 @@ function normalizePath_(base, rel) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { docsClean_, tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
+  module.exports = { setMemberTodo_, docsClean_, tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, daysLeft_, normalizePath_, STAGES_ };
 }

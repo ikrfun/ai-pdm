@@ -31,7 +31,7 @@ description: メンバー管理シート（Google スプレッドシート＋App
    - スクリプトはシートが置かれたフォルダを ワークスペースのフォルダとして使うので、**移動してから**初期設定してもらう。
 4. `clasp push --force`（.gs・.html・appsscript.json が送られる）。
 5. 人間に頼む: 「https://docs.google.com/spreadsheets/d/<parentId>/edit を開き、メニュー『メンバー管理 → 初期設定（最初に1回）』を押して、権限を許可してください。そのあと自分の行（id, name, role。管理者なら role に「管理者」）を1行足してください」
-   （初期設定で todo シートも作られ、1時間ごとに更新される）
+   （初期設定で todo シートも作られ、10分ごとに更新される）
 5.5 **dashboard を Web アプリとして公開**: `clasp create-deployment --description "dashboard"`。URL は `clasp list-deployments` のデプロイID から `https://script.google.com/macros/s/<デプロイID>/exec`。
    - 公開範囲は appsscript.json の `webapp.access`（既定 MYSELF＝自分だけ）。チームに見せるときは人間の承認を得てから変える。
    - 人間に「この URL を開いて、権限を許可してください。ブックマークしておくと毎日開けます。PJを切り替えるには左上の選択か `?pj=<slug>`」と頼む。
@@ -52,6 +52,6 @@ description: メンバー管理シート（Google スプレッドシート＋App
 | `Could not read API credentials` / 未ログイン | `clasp login`（手順1） |
 | members.csv が更新されない | 初期設定（トリガー作成）がまだ。シートのメニューから実行してもらう |
 | dashboard に「dashboard.md がまだありません」 | そのPJの dashboard.md を pm-dashboard で作る（Drive の同期を待つ） |
-| todo が古い | シートのメニュー「todo を更新」。1時間ごとのトリガーがあるか確認 |
+| todo が古い | シートのメニュー「todo を更新」。10分ごとのトリガーがあるか確認 |
 | dashboard のリンクがPJフォルダに飛ぶ | dashboard.md の詳細リンクの相対パスが間違っている。PJフォルダからのパスに直す |
 | 個人領域が別の場所にできた | シートが ワークスペースのフォルダにない。移動してメニュー「個人領域を作成・CSVを書き出し」を実行 |

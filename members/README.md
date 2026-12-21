@@ -15,17 +15,17 @@ members/<id>/
 └── machines/<マシン名>.md  PC固有の設定・絶対パス・ツールのバージョン
 ```
 
-## 各PCの設定（エージェントが ai-pdm-setup で書く。macOS は ~/.zshrc、Windows はユーザー環境変数）
-```
-export AIPDM_MEMBER=<自分のid>
-export AIPDM_MACHINE=<このPCの名前>   # 例: my-mbp。未設定なら hostname -s
-export AIPDM_ROOT="<ワークスペースの絶対パス>"
-```
+## 各PCの設定（人は何もしなくてよい）
+エージェントが起動したときに足りなければ、了承を得て ai-pdm-setup で書く。macOS・Windows のどちらでも同じ3つ。
+| 名前 | 中身 |
+|---|---|
+| AIPDM_MEMBER | 自分の id |
+| AIPDM_MACHINE | このPCの名前（例: my-mbp、work-win） |
+| AIPDM_ROOT | ワークスペースのフォルダ |
 
-以前の名前（`PM_MEMBER` `PM_MACHINE` `PM_ROOT`）のままでも動く。起動時にエージェントが気づいて、了承を得て書き換える（ai-pdm-setup）。エージェントが使うコマンド（macOS）:
-```
-sed -i '' -E 's/export PM_(MEMBER|MACHINE|ROOT)=/export AIPDM_\1=/' ~/.zshrc
-```
+- macOS: `~/.zshrc` に `export AIPDM_MEMBER=<id>` などを書く。
+- Windows: ユーザー環境変数に入れる（Git Bash から `setx AIPDM_MEMBER <id>` など）。くわしくは docs/setup-windows.md。
+- 以前の名前（PM_MEMBER・PM_MACHINE・PM_ROOT）のままでも動く。エージェントが気づいて、了承を得て書き換える。
 
 ## ルール
 - 個人領域はメンバー管理シートに行を足すと自動で作られる。`_template/` はそのひな形（ハーネスの一部）。
