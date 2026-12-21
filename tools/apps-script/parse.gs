@@ -119,12 +119,14 @@ const METRICS_ = [
   { key: 'hypotheses_total', label: '仮説（全件）' },
   { key: 'experiments_done', label: '実験（完了）' },
   { key: 'todo_open', label: 'todo（未完了）' },
-  { key: 'todo_overdue', label: 'todo（期限切れ）' }
+  { key: 'todo_overdue', label: 'todo（期限切れ）' },
+  { key: 'issues_closed_7d', label: '閉じた Issue（直近7日）' },
+  { key: 'prs_merged_7d', label: 'マージした PR（直近7日）' }
 ];
 
 /**
  * 記録から指標を数える（AI の判断を入れない。scripts/metrics.sh と同じ規則）。
- * d = {rubric, proposals, feats: [{state, reviews, feedback}], intake, hyps: [状態], experiments: [状態], todo: [{left}]}
+ * d = {rubric, proposals, feats: [{state, reviews, feedback}], intake, hyps: [状態], experiments: [状態], todo: [{left}], github: {issues, prs}}
  */
 function countMetrics_(d) {
   const n = (a, f) => (a || []).filter(f).length;
@@ -142,9 +144,22 @@ function countMetrics_(d) {
     hypotheses_total: (d.hyps || []).length,
     experiments_done: n(d.experiments, s => s === '完了'),
     todo_open: (d.todo || []).length,
-    todo_overdue: n(d.todo, t => t.left !== null && t.left !== undefined && t.left < 0)
+    todo_overdue: n(d.todo, t => t.left !== null && t.left !== undefined && t.left < 0),
+    issues_closed_7d: (d.github || {}).issues === undefined ? '' : d.github.issues,
+    prs_merged_7d: (d.github || {}).prs === undefined ? '' : d.github.prs
   };
   return METRICS_.map(m => v[m.key]);
+}
+
+/** settings/projects.csv の repos 列から、slug の GitHub リポジトリ（owner/name）を返す */
+function reposOf_(csv, slug) {
+  const lines = String(csv || '').split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return [];
+  const head = lines[0].split(',');
+  const k = head.indexOf('repos');
+  const row = lines.slice(1).map(l => l.split(',')).find(r => r[0] === slug);
+  if (k < 0 || !row) return [];
+  return (row[k] || '').split(/[\s;]+/).map(u => (u.match(/github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/) || [])[1]).filter(Boolean);
 }
 
 /** settings/metrics.csv に1日1PJ1行で入れる（同じ日・同じPJの行は置き換える）。日付・PJ順に並べた csv を返す */
@@ -329,5 +344,5 @@ function normalizePath_(base, rel) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { setMemberTodo_, docsClean_, tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, countMetrics_, upsertMetricsCsv_, METRICS_, daysLeft_, normalizePath_, STAGES_ };
+  module.exports = { setMemberTodo_, docsClean_, tableByHead_, parseTodoAssign_, parseMemberTodo_, parseIntake_, parseFeature_, intakeTodos_, mergeTodo_, parseDashboard_, parseProject_, parseRubric_, parseProposals_, countMetrics_, upsertMetricsCsv_, reposOf_, METRICS_, daysLeft_, normalizePath_, STAGES_ };
 }
